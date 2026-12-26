@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Wars — Tracker Marathon Chronologique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #060911;
+      --bg-card: #0e1523;
+      --bg-panel: #0a101b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --accent-gold: #f2c14e;
+      --accent-blue: #38bdf8;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(1px 1px at 11% 16%, rgba(255, 255, 255, 0.38), transparent),
+        radial-gradient(1px 1px at 37% 58%, rgba(255, 255, 255, 0.24), transparent),
+        radial-gradient(1.5px 1.5px at 74% 21%, rgba(242, 193, 78, 0.30), transparent),
+        radial-gradient(1px 1px at 89% 74%, rgba(255, 255, 255, 0.28), transparent),
+        radial-gradient(1px 1px at 53% 86%, rgba(255, 255, 255, 0.22), transparent),
+        radial-gradient(1px 1px at 18% 88%, rgba(255, 255, 255, 0.24), transparent),
+        radial-gradient(circle at 50% -12%, rgba(242, 193, 78, 0.09), transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.06), transparent 36%);
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    /* Animation fluide d'ouverture / fermeture des récits */
+    .recap-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      opacity: 0;
+    }
+    .recap-wrapper.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .recap-inner {
+      overflow: hidden;
+    }
+
+    /* Mise en avant visuelle de la prochaine étape */
+    @keyframes pulseGold {
+      0% { box-shadow: 0 0 0 0 rgba(242, 193, 78, 0.6); border-color: #f2c14e; }
+      55% { box-shadow: 0 0 26px 4px rgba(242, 193, 78, 0.28); border-color: #f2c14e; }
+      100% { box-shadow: 0 0 0 0 rgba(242, 193, 78, 0); border-color: rgba(148, 163, 184, 0.16); }
+    }
+    .highlight-next {
+      animation: pulseGold 2.2s ease-out;
+    }
+
+    /* Case à cocher personnalisée */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.55rem;
+      height: 1.55rem;
+      min-width: 1.55rem;
+      border-radius: 0.48rem;
+      border: 2px solid rgba(148, 163, 184, 0.48);
+      background-color: rgba(6, 9, 17, 0.85);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .custom-check:hover {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 3px rgba(242, 193, 78, 0.16);
+    }
+    .custom-check:checked {
+      background-color: var(--accent-gold);
+      border-color: var(--accent-gold);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 4.5' stroke='%23060911' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: 85%;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #d99a1c, #f2c14e, #ffe08a);
+      box-shadow: 0 0 12px rgba(242, 193, 78, 0.45);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toast {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #toast:not(.show) {
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
+
+  <!-- En-tête -->
+  <header class="max-w-5xl mx-auto px-4 pt-7 pb-4 sm:pt-9">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90 mb-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Marathon Chronologique Intégral · Présent pur &amp; Anti-spoiler
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Star Wars <span class="text-amber-300">— Tracker</span>
+        </h1>
+        <p class="text-sm text-slate-400 mt-1 max-w-2xl">
+          85 étapes dans l'ordre chronologique exact. Coche chaque étape après visionnage pour débloquer son récit détaillé et ses nuances — sans aucun teasing sur la suite.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <button id="btn-export" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition cursor-pointer">
+          Exporter JSON
+        </button>
+        <button id="btn-import" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/70 transition cursor-pointer">
+          Importer JSON
+        </button>
+        <input id="file-import" type="file" accept="application/json,.json" class="hidden">
+        <button id="btn-reset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-800/60 transition cursor-pointer">
+          Réinitialiser
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barre de progression & contrôles sticky -->
+  <div class="sticky top-0 z-30 backdrop-blur-md bg-[#060911]/90 border-y border-slate-800/80 shadow-lg shadow-black/35">
+    <div class="max-w-5xl mx-auto px-4 py-3 space-y-2.5">
+      <!-- Ligne 1 : progression + bouton prochaine étape -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3 flex-1 min-w-[210px]">
+          <div class="text-sm font-bold text-white whitespace-nowrap">
+            <span id="progress-count" class="text-amber-300">0</span>
+            <span class="text-slate-400 font-medium"> / 85 étapes</span>
+          </div>
+          <div class="flex-1 h-2.5 rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/60">
+            <div id="progress-bar" class="progress-bar-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+          <span id="progress-pct" class="text-xs font-semibold text-amber-200 w-10 text-right">0%</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-all-checked" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800/85 hover:bg-slate-700/85 text-slate-200 border border-slate-700/70 transition cursor-pointer whitespace-nowrap">
+            Tout replier (vus)
+          </button>
+          <button id="btn-next-step" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow-md shadow-amber-500/20 cursor-pointer whitespace-nowrap">
+            Aller à la prochaine étape →
+          </button>
+        </div>
+      </div>
+
+      <!-- Ligne 2 : recherche sécurisée + filtres de statut -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+        <div class="relative flex-1 min-w-[180px]">
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+          </svg>
+          <input id="search-input" type="search" placeholder="Rechercher par numéro, série ou numéro d'épisode..." class="w-full pl-9 pr-3 py-1.5 rounded-lg text-xs sm:text-sm bg-[#0e1523] text-slate-100 placeholder-slate-500 border border-slate-700/70 focus:outline-none focus:border-amber-400/80">
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
+          <button data-status="all" class="status-btn px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition cursor-pointer bg-amber-400 text-slate-950">Toutes</button>
+          <button data-status="todo" class="status-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700">À voir</button>
+          <button data-status="done" class="status-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700">Vues</button>
+          <button data-status="hideSeenFilms" class="status-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition cursor-pointer bg-slate-800/80 text-slate-300 hover:bg-slate-700">Masquer films déjà vus</button>
+        </div>
+      </div>
+
+      <!-- Ligne 3 : filtres par ère -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button data-era="Toutes" class="era-btn px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition cursor-pointer border border-amber-400/70 bg-amber-400/15 text-amber-200">Toutes</button>
+        <button data-era="Prélogie & Clone Wars" class="era-btn px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition cursor-pointer border border-slate-700/70 bg-slate-800/60 text-slate-300 hover:border-amber-400/50">Prélogie &amp; Clone Wars</button>
+        <button data-era="Empire" class="era-btn px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition cursor-pointer border border-slate-700/70 bg-slate-800/60 text-slate-300 hover:border-rose-400/50">Empire</button>
+        <button data-era="Rébellion & Trilogie originale" class="era-btn px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition cursor-pointer border border-slate-700/70 bg-slate-800/60 text-slate-300 hover:border-orange-400/50">Rébellion &amp; Trilogie originale</button>
+        <button data-era="Nouvelle République" class="era-btn px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition cursor-pointer border border-slate-700/70 bg-slate-800/60 text-slate-300 hover:border-teal-400/50">Nouvelle République</button>
+        <button data-era="Postlogie" class="era-btn px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition cursor-pointer border border-slate-700/70 bg-slate-800/60 text-slate-300 hover:border-violet-400/50">Postlogie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal -->
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-24">
+    <!-- Statistiques compactes par ère -->
+    <section id="era-stats" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6"></section>
+
+    <!-- Bannière de complétion 85 / 85 -->
+    <div id="complete-banner" class="hidden mb-6 p-6 rounded-2xl border border-amber-400/50 bg-gradient-to-br from-amber-500/15 via-[#0e1523] to-sky-500/10 text-center shadow-xl shadow-amber-900/20">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 text-2xl mb-2">✦</div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-amber-200">Marathon chronologique accompli</h2>
+      <p class="text-sm text-slate-300 mt-1.5 max-w-xl mx-auto">
+        Les <strong>85 / 85 étapes</strong> sont validées. Que la Force soit avec toi !
+      </p>
+    </div>
+
+    <!-- Liste des étapes -->
+    <div id="steps-container" class="space-y-3"></div>
+
+    <!-- État vide -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 rounded-2xl border border-slate-800 bg-[#0e1523]/60">
+      <p class="text-slate-300 font-medium">Aucune étape ne correspond à tes filtres actuels.</p>
+      <button id="btn-clear-filters" type="button" class="mt-3 px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/40 hover:bg-amber-400/25 transition cursor-pointer">
+        Réinitialiser les filtres
+      </button>
+    </div>
+  </main>
+
+  <!-- Toast de validation -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900/95 border border-amber-400/50 text-amber-100 text-xs sm:text-sm font-medium shadow-2xl shadow-black/60 backdrop-blur-md flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+    <span id="toast-text">Étape validée</span>
+  </div>
+
+  <!-- Boîte de confirmation personnalisée (remplace confirm/alert) -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm px-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#0e1523] border border-slate-700/80 shadow-2xl p-5 sm:p-6">
+      <h3 id="modal-title" class="text-base sm:text-lg font-bold text-white">Confirmation</h3>
+      <p id="modal-message" class="text-sm text-slate-300 mt-2 leading-relaxed"></p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button id="modal-cancel" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          Annuler
+        </button>
+        <button id="modal-confirm" type="button" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DONNÉES COMPLÈTES DES 85 ÉTAPES — RÉCITS DÉTAILLÉS AU PRÉSENT PUR
+    // =========================================================================
+    const ERAS = [
+      "Prélogie & Clone Wars",
+      "Empire",
+      "Rébellion & Trilogie originale",
+      "Nouvelle République",
+      "Postlogie"
+    ];
+
+    const STEPS = [
+      // --- Ère 1 : Prélogie & Clone Wars (1 à 43) ---
+      {
+        id: 1,
+        label: "Tales of the Jedi — Ép. 2",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Le Maître Jedi Dooku et son jeune Padawan Qui-Gon Jinn se rendent sur une planète agricole appauvrie où des villageois retiennent en otage le fils du sénateur Dagonet. En arrivant dans le village desséché, les deux Jedi constatent la misère des habitants et entendent la colère de leur chef, qui accuse le sénateur d'exploiter la population et de détourner les richesses vers la capitale. Le sénateur Dagonet débarque avec une escorte armée et ordonne de tirer sans écouter les revendications. Furieux face à l'arrogance et à la corruption du politicien, Dooku soulève Dagonet et commence à l'étrangler par la Force. Qui-Gon s'interpose aussitôt avec calme, saisit le bras de son maître et l'oblige à lâcher prise, rappelant qu'un Jedi ne rend pas une justice vengeresse. Le village retrouve une trêve précaire tandis que le fils du sénateur choisit de rester solidaire des villageois.",
+        details: [
+          "La tension directe entre deux réponses à une même injustice : Dooku juge la corruption sénatoriale insupportable et recourt à la contrainte brutale, tandis que Qui-Gon refuse l'exécution sommaire et privilégie l'écoute et la désescalade sur le terrain.",
+          "Le sénateur Dagonet incarne un pouvoir politique déconnecté de sa propre population.",
+          "Le fils de Dagonet rejette l'héritage violent de son père pour soutenir les villageois."
+        ]
+      },
+      {
+        id: 2,
+        label: "Tales of the Jedi — Ép. 3",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Dooku et Mace Windu sont envoyés sur la planète Raxus pour récupérer la dépouille de la Maître Jedi Katri, tuée lors d'une embuscade alors qu'elle accompagnait le sénateur Larik. Mace Windu insiste pour suivre strictement le protocole dicté par le Conseil et le Sénat : récupérer le corps et repartir sans enquêter davantage. Dooku refuse de se contenter de la version officielle, interroge les témoins locaux et reconstitue le déroulement réel de la fusillade. Il découvre que Katri s'intéressait aux détournements commis par Larik et que les propres gardes du sénateur ont tendu le piège pour la faire taire avant d'ouvrir le feu sur Larik lui-même. À la suite de l'incident, Windu, fidèle à la ligne institutionnelle et à la discipline du Conseil, accède à un siège parmi les Maîtres, alors que Dooku quitte la salle avec amertume face à un Conseil qu'il estime complaisant envers les abus politiques.",
+        details: [
+          "Le contraste immédiat entre le respect rigoureux du règlement défendu par Windu et la recherche personnelle de la vérité menée par Dooku.",
+          "La manière dont les sénateurs locaux étouffent une enquête Jedi avec la complicité de leur propre garde.",
+          "L'amertume concrète de Dooku face au fait que Windu est récompensé pour sa docilité tandis que la mort de Katri reste sans remise en question politique."
+        ]
+      },
+      {
+        id: 3,
+        label: "Tales of the Underworld — Ép. 4",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Sur la planète Duro, deux jeunes orphelins des bas-fonds, Colby et son ami Niro, survivent tant bien que mal dans une ville pauvre et rude, exposés à l'arbitraire local et à la misère. Colby, impulsif et débrouillard, attire l'attention de Lazlo, un hors-la-loi expérimenté qui dirige un petit gang et qui lui propose un refuge et un apprentissage des règles brutales de la rue. Niro hésite devant cette vie criminelle et cherche une voie plus honnête, créant un premier écart entre les deux inséparables. Le récit pose la rudesse du décor industriel, la loyauté intense entre les deux garçons et l'attraction dangereuse que représente l'autorité calme de Lazlo.",
+        details: [
+          "L'environnement misérable de Duro qui pousse les orphelins vers la débrouille ou la criminalité.",
+          "La figure de mentor de Lazlo, qui transmet une philosophie pragmatique fondée sur la rapidité et la méfiance.",
+          "La divergence morale naissante entre Colby et Niro dès leur jeunesse."
+        ]
+      },
+      {
+        id: 4,
+        label: "Tales of the Underworld — Ép. 5",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Colby s'enfonce dans le milieu criminel aux côtés de la bande de Lazlo et apprend à manier un blaster et à survivre aux coups tordus de la pègre. Lors d'un règlement de comptes qui tourne mal, la bande est trahie et prise dans une embuscade violente. Lazlo tombe mortellement touché en protégeant la retraite, laissant Colby profondément marqué et seul face à un monde sans pitié. Les chemins de Colby et de Niro se séparent brutalement dans le chaos de cet événement, tandis que Colby adopte froidement l'identité dure et implacable du tireur solitaire.",
+        details: [
+          "La rupture définitive entre les deux amis sous le coup d'un drame violent.",
+          "La trahison qui brise le code d'honneur précaire du gang de Lazlo.",
+          "Le basculement émotionnel de Colby qui étouffe tout attachement pour ne plus dépendre de personne."
+        ]
+      },
+      {
+        id: 5,
+        label: "Tales of the Underworld — Ép. 6",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Devenu le redouté chasseur de primes Cad Bane, Colby revient des années plus tard dans sa ville natale sur Duro pour régler ses comptes avec le passé et venger la mort de Lazlo. Sur place, il découvre que Niro a suivi le chemin inverse : il est désormais le marshal respecté de la ville, marié et père de famille, garant de l'ordre civil. Une confrontation morale tendue précède un duel dans la rue entre les deux anciens amis. La loi calme que représente Niro s'oppose frontalement à la vengeance impitoyable que mène Cad Bane, dans un face-à-face sans issue heureuse.",
+        details: [
+          "L'opposition frontale entre deux voies nées du même quartier pauvre : la justice municipale incarnée par Niro face au cynisme armé de Cad Bane.",
+          "Le poids des rancunes anciennes sur le présent d'une famille entière.",
+          "La froideur méthodique de Bane dans l'affrontement au blaster."
+        ]
+      },
+      {
+        id: 6,
+        label: "Tales of the Jedi — Ép. 1",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Sur la planète Shili, dans un village togruta vivant en harmonie avec la faune, naît Ahsoka Tano. Sa mère, Pav-ti, la porte contre elle lors d'une première sortie de chasse destinée à lui faire comprendre le respect de la vie et de la mort : la tribu ne tue que pour se nourrir et honore l'animal. Un immense félin prédateur surgit de la forêt, arrache la fillette aux bras de sa mère et l'emporte vers sa tanière. Pav-ti traque la bête sans relâche mais perd sa trace. À l'aube, le prédateur revient calmement au centre du village avec Ahsoka installée sur son dos, totalement indemne : par pur instinct, l'enfant a apaisé l'animal grâce à la Force. La doyenne du village reconnaît devant toute la tribu qu'Ahsoka possède un don rare et naturel.",
+        details: [
+          "La culture togruta de Shili, centrée sur le respect du cycle naturel de la vie et de la mort.",
+          "Le tout premier geste instinctif d'Ahsoka dans la Force, qui repose sur l'empathie et l'apaisement plutôt que sur la peur ou la violence.",
+          "La réaction sereine de la doyenne face au don inhabituel de l'enfant."
+        ]
+      },
+      {
+        id: 7,
+        label: "Film — Épisode I : La Menace fantôme",
+        type: "Film",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: true,
+        pitch: "La Fédération du Commerce bloque la planète Naboo pour protester contre une taxation des routes commerciales votée au Sénat galactique. Les Jedi Qui-Gon Jinn et Obi-Wan Kenobi sont envoyés négocier, échappent à un attentat au gaz toxique et secourent la reine Padmé Amidala avec l'aide du Gungan Jar Jar Binks. Contraints d'atterrir sur Tatooine pour réparer leur vaisseau, ils rencontrent le jeune esclave Anakin Skywalker, mécanicien surdoué au taux exceptionnel de midi-chloriens, et Qui-Gon parie sa liberté dans la périlleuse course de modules de la Boonta Eve. Anakin remporte la victoire et quitte sa mère Shmi pour suivre les Jedi sur Coruscant, tandis qu'un guerrier noir à double sabre laser (Dark Maul) les prend en embuscade dans le désert. Sur Coruscant, Padmé réalise l'impuissance du Sénat, dépose une motion de censure contre le chancelier Valorum (permettant l'élection du sénateur Palpatine) et décide de rentrer libérer son peuple. Le Conseil Jedi refuse d'abord de former Anakin, jugé trop âgé et habité par la peur. Sur Naboo, la bataille réunit Naboo et Gungans dans les plaines pendant qu'Anakin détruit involontairement le vaisseau amiral droïde. Dans la centrale énergétique de Theed, Maul tue Qui-Gon avant d'être tranché en deux par Obi-Wan. Sur son lit de mort, Qui-Gon fait jurer à Obi-Wan de former Anakin. Maître Yoda accepte à contrecœur tandis que Mace Windu et lui s'interrogent sur l'identité du second Sith.",
+        details: [
+          "La règle des deux évoquée par Yoda devant le bûcher funéraire de Qui-Gon (« Toujours par deux ils vont, ni plus, ni moins »).",
+          "Le rôle décisif de la motion de censure déclenchée par Amidala, qui porte Palpatine à la tête du Sénat.",
+          "Le contraste entre le calme d'Obi-Wan et la détermination intuitive de Qui-Gon, jusqu'à sa dernière volonté confiée à son Padawan.",
+          "La douleur d'Anakin au moment de laisser sa mère esclave derrière lui sur Tatooine."
+        ]
+      },
+      {
+        id: 8,
+        label: "Tales of the Jedi — Ép. 4",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Dooku revient discrètement au Temple Jedi alors qu'il a quitté l'Ordre ; il échange quelques mots tendus avec la Maître Jedi Yaddle, puis accède aux Archives du Temple pour effacer un système stellaire de la base de données grâce au code d'accès du Maître Sifo-Dyas. La nouvelle de la mort de Qui-Gon sur Naboo le frappe de plein fouet : sous l'arbre de la cour du Temple, il reproche sèchement au Conseil son aveuglement. La nuit tombée, Dooku rejoint en secret Dark Sidious dans un hangar industriel de Coruscant. Yaddle, méfiante, le file jusque-là et découvre leur alliance. Sidious ordonne à Dooku d'éliminer le témoin ; Yaddle tente de raisonner Dooku en lui offrant une issue, mais celui-ci refuse tout retour en arrière, engage le duel, la piège sous la lourde porte blindée du hangar et la transperce de son sabre laser.",
+        details: [
+          "La falsification directe des Archives Jedi par Dooku (effacement d'un système entier) sous l'identité d'un autre Maître.",
+          "La réaction émotionnelle de Dooku apprenant la perte de Qui-Gon, mêlant deuil sincère et colère contre le Conseil.",
+          "Le choix irréversible de Dooku face à Yaddle : malgré la main tendue par cette dernière, il franchit la ligne morale en exécutant une Maître Jedi de sang-froid."
+        ]
+      },
+      {
+        id: 9,
+        label: "Film — Épisode II : L'Attaque des clones",
+        type: "Film",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: true,
+        pitch: "Dix ans après la crise de Naboo, un mouvement séparatiste mené par l'ancien Jedi le comte Dooku menace la stabilité de la République. La sénatrice Padmé Amidala échappe à plusieurs attentats sur Coruscant ; le Conseil confie sa protection à Anakin Skywalker tandis qu'Obi-Wan Kenobi traque la chasseuse de primes Zam Wesell, éliminée par une fléchette empoisonnée avant d'avoir pu parler. La piste conduit Obi-Wan sur la planète océanique de Kamino, où il découvre avec stupeur une gigantesque armée de clones fabriquée secrètement depuis dix ans sur commande du défunt Maître Sifo-Dyas, à partir du génome du chasseur de primes Jango Fett. Obi-Wan poursuit Jango jusqu'à Géonosis et espionne l'assemblée des corporations séparatistes avant d'être capturé. Pendant ce temps, sur Naboo, Anakin et Padmé nouent un amour interdit. Hanté par des cauchemars, Anakin retourne sur Tatooine, retrouve sa mère Shmi mourante dans un camp Tusken et massacre toute la tribu dans un accès de rage. Anakin et Padmé partent secourir Obi-Wan mais sont capturés et jetés dans l'arène de Géonosis. Mace Windu décapite Jango Fett devant son fils Boba, puis Yoda arrive à la tête des régiments clones, déclenchant la première bataille de la Guerre des Clones. Le Sénat vient tout juste de confier les pleins pouvoirs d'urgence au chancelier Palpatine sur proposition de Jar Jar Binks. Dooku neutralise Obi-Wan, tranche le bras droit d'Anakin, tient tête à Yoda et s'échappe vers Coruscant remettre les plans d'une arme sphérique à Dark Sidious. De retour sur Naboo, Anakin et Padmé se marient en secret.",
+        details: [
+          "La double révélation sur Kamino : une armée commandée à l'insu du Conseil Jedi et un modèle génétique unique (Jango Fett) qui élève son propre clone intact, Boba.",
+          "Le massacre du camp Tusken, où Anakin avoue sa colère sans frein à Padmé dans le garage des Lars.",
+          "Le vote des pleins pouvoirs d'urgence à Palpatine, qui autorise la mobilisation immédiate de l'armée clone.",
+          "Les plans de la sphère géonosienne remis par Dooku à Sidious dans les bas-fonds industriels de Coruscant."
+        ]
+      },
+      {
+        id: 10,
+        label: "The Clone Wars — S2É16",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "La flotte de la République menée par l'amiral Yularen, Obi-Wan Kenobi et Anakin Skywalker tente de percer le blocus séparatiste qui affame la planète Christophsis, commandé par le stratège implacable amiral Trench. Trench anticipe chaque manœuvre républicaine avec un flegme méthodique. Contre les ordres prudents d'Obi-Wan, Anakin prend les commandes d'un prototype de vaisseau furtif doté d'un bouclier d'occultation pour acheminer des vivres et tester la défense ennemie. Après une première passe risquée, il comprend le fonctionnement des torpilles à traçage magnétique de Trench, attire les propres missiles du cuirassé séparatiste sur la passerelle de l'amiral en désactivant son camouflage au dernier instant, détruit le vaisseau amiral et ouvre la voie au ravitaillement de Christophsis.",
+        details: [
+          "Le commandant harch Trench, tacticien calculateur qui cliquette des mandibules face aux manœuvres imprévisibles d'Anakin.",
+          "L'usage du prototype furtif qui illustre l'audace technique d'Anakin et ses désaccords tactiques avec la prudence d'Obi-Wan.",
+          "La logique du duel naval : Trench maîtrise les règles classiques, Anakin casse les règles pour retourner l'armement ennemi contre lui."
+        ]
+      },
+      {
+        id: 11,
+        label: "The Clone Wars — S1É16",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Au sol sur Christophsis, une embuscade séparatiste met en péril les troupes d'Obi-Wan et d'Anakin. Comprenant qu'un espion divulgue leurs plans aux droïdes, les deux Jedi et les officiers clones Rex et Cody enquêtent discrètement dans la base. Ils suspectent d'abord le sergent Slick, qui accuse ses propres frères avant de tenter de saboter les dépôts d'armes et de véhicules. Capturé après un combat corps à corps avec Cody et Rex, Slick expose ouvertement son ressentiment : il estime que les Jedi traitent les clones comme des esclaves sans liberté ni choix, et affirme avoir voulu « libérer ses frères ». Anakin et Obi-Wan contiennent les dégâts tandis que l'arrestation de Slick laisse flotter un profond malaise au sein de l'escouade.",
+        details: [
+          "Le premier cas de trahison clone au cœur du conflit, non motivé par l'argent mais par un sentiment d'asservissement envers les Jedi.",
+          "L'attitude loyale et rigoureuse de Rex et Cody face aux accusations de leur propre camarade.",
+          "L'ombre morale posée sur la condition des clones : créés uniquement pour combattre et mourir sans droit à l'existence personnelle."
+        ]
+      },
+      {
+        id: 12,
+        label: "Film d'animation — Star Wars: The Clone Wars (2008)",
+        type: "Film animé",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Alors que la bataille de Christophsis touche à sa fin, une navette arrive avec un renfort inattendu : la jeune Padawan togruta Ahsoka Tano, tout juste assignée à Anakin Skywalker par Maître Yoda malgré le scepticisme d'Anakin qui ne voulait pas d'élève. Ensemble, ils détruisent le bouclier déflecteur séparatiste et nouent un premier respect mutuel. Aussitôt après, le Conseil les charge d'une mission diplomatique cruciale : retrouver Rotta, le fils kidnappé de Jabba le Hutt, afin d'obtenir le droit d'utiliser les routes hyperspatiales des Hutts. Sur Teth, Anakin et Ahsoka affrontent les forces d'Asajj Ventress (l'assassine de Dooku), récupèrent le jeune Hutt malade et échappent à une embuscade dans le monastère vertical. Pendant ce temps, sur Coruscant, Padmé Amidala enquête auprès de Ziro le Hutt (l'oncle flamboyant de Jabba) et découvre qu'il complote directement avec Dooku pour incriminer les Jedi de l'enlèvement. Sur Tatooine, Anakin mène Dooku en duel comme diversion dans les dunes pendant qu'Ahsoka affronte des gardes magnagardes et ramène Rotta vivant dans le palais de Jabba. Padmé expose le complot de Ziro à temps, garantissant le soutien des Hutts à la République.",
+        details: [
+          "La naissance immédiate du duo Anakin/Ahsoka, fondé sur la taquinerie (« Puce » / « Skyguy ») et une complémentarité tactique nerveuse.",
+          "Asajj Ventress, guerrière chauve maniant deux sabres rouges incurvés aux ordres de Dooku.",
+          "Le pragmatisme militaire de la République : pour sécuriser l'effort de guerre, les Jedi sont prêts à protéger et livrer le fils d'un parrain criminel notoire.",
+          "Le rôle diplomatique crucial de Padmé et de C-3PO sur Coruscant."
+        ]
+      },
+      {
+        id: 13,
+        label: "The Clone Wars — S3É01",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Retour sur Kamino au centre d'entraînement où la jeune escouade Domino (Hevy, Echo, Fives, Droidbait et Cutup) peine à réussir l'épreuve finale de la Citadelle. Trop individualistes et querelleurs, les cinq recrues échouent sous le regard sévère des instructeurs mercenaires Bric et El-Les. Bric pousse à les réformer en simples clones de maintenance, mais Maître Shaak Ti défend l'idée d'une seconde chance et souligne le potentiel humain unique de chaque clone. Lors d'une seconde tentative où Bric sabote secrètement leurs câbles d'ascension, les cinq clones comprennent enfin qu'ils doivent s'entraider et improviser collectivement ; utilisant leurs grappins et leur cohésion, ils atteignent le sommet et réussissent l'épreuve, obtenant leur affectation sur le terrain.",
+        details: [
+          "L'individualité propre à chaque membre de l'escouade Domino : Fives le loyal, Echo le studieux attaché au règlement, Hevy le solitaire impulsif qui trouve le sens du groupe, Cutup et Droidbait.",
+          "Le clone difforme 99, affecté à l'entretien, qui conseille Hevy avec tendresse sur la valeur du sacrifice collectif.",
+          "La pédagogie bienveillante de Shaak Ti, qui refuse de réduire les clones à de simples unités jetables."
+        ]
+      },
+      {
+        id: 14,
+        label: "The Clone Wars — S3É03",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Sur la planète Ryloth assiégée par le blocus séparatiste, le Maître Jedi Ima-Gun Di, le capitaine clone Keeli et le résistant twi'lek Cham Syndulla résistent tant bien que mal avec des munitions et des vivres épuisés. Sur Coruscant, le sénateur Bail Organa et Jar Jar Binks se rendent sur Toydaria pour convaincre le roi Katuunko d'autoriser une base de ravitaillement humanitaire malgré la neutralité officielle de sa planète et les menaces du représentant de la Fédération du Commerce, Lott Dod. Sur Ryloth, Di et Keeli choisissent de mener un baroud d'honneur désespéré pour offrir le temps aux civils et aux hommes de Cham de se réfugier dans les montagnes. Ils tombent jusqu'au dernier, exactement au moment où des frégates de ravitaillement autorisées discrètement par Katuunko percent le blocus et larguent vivres et renforts.",
+        details: [
+          "La dureté réelle de la guerre : Ima-Gun Di et son escouade entière meurent sur un rocher poussiéreux uniquement pour acheter quelques minutes à des civils twi'leks.",
+          "Cham Syndulla, chef rebelle fier et méfiant envers les aides extérieures.",
+          "Le jeu diplomatique réaliste sur Toydaria : Jar Jar sert de diversion pendant que Bail Organa obtient un accord discret qui contourne les règles de neutralité du Sénat."
+        ]
+      },
+      {
+        id: 15,
+        label: "The Clone Wars — S1É01 à S1É15",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ce bloc couvre quinze missions de la guerre sur plusieurs fronts : Ép. 1 (Ambush) — Sur la lune de Rugosa, Yoda accompagné de trois clones (Thire, Jek, Rys) prouve au roi toydarien Katuunko que la qualité et la sagesse surpassent l'armée droïde de Ventress. Ép. 2 à 4 (Malevolence) — Le général Grievous sème la terreur avec un cuirassé doté d'un canon à ions géant ; Anakin mène l'escadron Shadow via la nébuleuse de Kaliida, sauve Padmé capturée à bord et sabote l'hyperdrive du navire. Ép. 5 (Rookies) — Sur l'avant-poste de Rishi, des droïdes commandos tuent Droidbait et Cutup ; avec Rex et Cody en inspection, Echo, Fives et Hevy reprennent la station, et Hevy se sacrifie en la faisant exploser manuellement pour avertir la flotte. Ép. 6 et 7 — R2-D2 est volé par le ferrailleur trandoshan Gha Nachkt ; Anakin et Ahsoka s'infiltrent dans une station d'écoute séparatiste, récupèrent R2 et font sauter la base malgré un duel serré d'Ahsoka face à Grievous. Ép. 8 à 10 — Le vice-roi Nute Gunray est capturé sur Rodia grâce à Padmé et Jar Jar ; pendant le transfert, le capitaine sénatorial Argyus libère Gunray par corruption, et Kit Fisto perd son ancien Padawan Nahdar Vebb dans le repaire piégé de Grievous. Ép. 11 et 12 — Dooku, Obi-Wan et Anakin se retrouvent enchaînés ensemble chez le pirate Hondo Ohnaka sur Florrum et coopèrent brièvement pour s'évader. Ép. 13 et 14 — Sur Maridun, Anakin, Ahsoka et Aayla Secura défendent un village de Lurmen pacifistes face à un prototype séparatiste (le Défoliateur). Ép. 15 (Trespass) — Sur Orto Plutonia, la sénatrice Riyo Chuchi négocie la paix entre la tribu indigène des Talz et les Pantorans après la mort de l'arrogant président Chi Cho.",
+        details: [
+          "Le sacrifice de Hevy sur Rishi, qui scelle la fraternité indéfectible d'Echo et Fives (incorporés dans la 501e légion par Rex).",
+          "Hondo Ohnaka, pirate charismatique, opportuniste et jovial guidé uniquement par le profit.",
+          "Le choc moral sur Maridun et Orto Plutonia : neutralité, colonialisme et survie des peuples locaux.",
+          "L'attachement personnel d'Anakin envers R2-D2, dont il refuse d'effacer la mémoire."
+        ]
+      },
+      {
+        id: 16,
+        label: "The Clone Wars — S1É17 à S1É21",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 17 et 18 (Le Virus de l'Ombre bleue) — Sur Naboo, le savant fou Nuvo Vindi ressuscite le mortel virus aérien de l'Ombre bleue dans un laboratoire souterrain. Padmé et Jar Jar sont infectés pendant la capture du scientifique. Tandis qu'Ahsoka reste enfermée dans la salle contaminée pour empêcher la fuite du nuage mortel, Obi-Wan et Anakin partent d'urgence sur Iego cueillir la racine de reeksa, seul antidote connu, et reviennent à la dernière seconde sauver Padmé et Ahsoka. Ép. 19 à 21 (Trilogie de Ryloth) — En orbite, Ahsoka subit un lourd échec tactique qui coûte la vie à son escadron, mais surmonte sa culpabilité grâce à Anakin pour briser le blocus. Au sol, Obi-Wan commande la percée contre les canons à protons ; les clones Waxer et Boil se lient d'amitié avec une petite fille twi'lek orpheline, Numa, qui les guide à travers les ruines. Enfin, Mace Windu unit les troupes républicaines et la résistance de Cham Syndulla, libère la capitale Lessu et arrête le chef séparatiste Wat Tambor.",
+        details: [
+          "La vulnérabilité émotionnelle d'Ahsoka lorsqu'elle perd ses premiers pilotes, et la leçon de commandement d'Anakin.",
+          "La tendresse humaine des clones Waxer et Boil auprès de la petite Numa (le surnom « Nerra », signifiant frère).",
+          "Les réserves politiques de Cham Syndulla, qui craint que les clones ne remplacent simplement les droïdes dans le rôle d'occupants."
+        ]
+      },
+      {
+        id: 17,
+        label: "The Clone Wars — S2É01 à S2É03",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Engagé directement par Dark Sidious, le redoutable chasseur de primes duros Cad Bane s'infiltre au cœur du Temple Jedi de Coruscant grâce à l'aide de la métamorphe Cato Parasitti et vole un holocron Jedi ultra-secret. Pour obtenir le cristal mémoire contenant la liste de tous les enfants sensibles à la Force de la galaxie, Bane tend un piège fatal au Maître Jedi Bolla Ropal, le torture à mort sans obtenir le code, puis force Anakin à ouvrir l'holocron en menaçant la vie d'Ahsoka capturée. Obi-Wan et Mace Windu remontent la piste jusqu'à Mustafar, où deux bébés ont été enlevés pour une expérience de Sidious. Les Jedi récupèrent les nourrissons sains et saufs et capturent apparemment un clone blessé, qui se révèle être Cad Bane déguisé lorsqu'il s'échappe à la toute fin.",
+        details: [
+          "La virtuosité implacable de Cad Bane, capable d'infiltrer seul la chambre forte la plus sacrée des Jedi.",
+          "La mort froide et brutale de Bolla Ropal, qui résiste jusqu'au bout.",
+          "Le piège émotionnel tendu à Anakin : pour sauver sa Padawan, il accepte de déverrouiller un secret vital de l'Ordre.",
+          "Le sauvetage des deux jeunes enfants (un Rodien et un Gungan) sur les roches volcaniques de Mustafar."
+        ]
+      },
+      {
+        id: 18,
+        label: "The Clone Wars — S2É17 à S2É19",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 17 (Bounty Hunters) — Échoués sur Felucia, Anakin, Obi-Wan et Ahsoka défendent un petit village de cultivateurs d'épice menacé par la bande de pirates d'Hondo Ohnaka. Ils s'allient temporairement à quatre chasseurs de primes engagés sur place (Sugi, Embo, Rumi Paramita et Seripas), forment les fermiers au combat et repoussent le raid d'Hondo au prix de la vie de Rumi Paramita. Ép. 18 et 19 (La Bête de Zillo) — Sur Malastare, la République utilise une bombe à électro-protons expérimentale qui réveille une créature colossale cuirassée invulnérable aux sabres laser : la bête de Zillo. Sur ordre du chancelier Palpatine (fasciné par la résistance de ses écailles), la créature endormie est transportée sur Coruscant. Elle s'évade, ravage le district du Sénat et vise directement Palpatine comme si elle reconnaissait en lui une menace. Malgré la protestation d'Anakin et de Padmé qui souhaitent épargner la dernière représentante de son espèce, la bête est abattue au gaz toxique. Palpatine ordonne aussitôt aux scientifiques de la cloner en secret.",
+        details: [
+          "L'hommage au cinéma de samouraïs dans l'épisode 17 et le style silencieux du chasseur Embo.",
+          "Le dilemme écologique et scientifique autour de la bête de Zillo : une arme gigantesque détruit le milieu naturel des Dugs, puis l'ambition militaire sacrifie un être vivant doué de conscience.",
+          "L'ordre discret donné par Palpatine à la scientifique Sionver Boll à la toute fin de l'épisode 19."
+        ]
+      },
+      {
+        id: 19,
+        label: "The Clone Wars — S2É04 à S2É14",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 4 à 8 (Deuxième bataille de Géonosis) — Padmé infiltre la résidence du sénateur Rush Clovis (un ancien soupirant) pour prouver son alliance avec la Fédération du Commerce, et est empoisonnée par Lott Dod ; Anakin la sauve malgré sa jalousie. Sur Géonosis, Obi-Wan, Anakin et Ki-Adi-Mundi mènent un débarquement sanglant ; Ahsoka et la Padawan studieuse Barriss Offee détruisent l'armurerie de Poggle le Bref. Dans les catacombes, les Jedi découvrent la reine géonosienne Karina la Grande et des vers parasites cérébraux qui contrôlent les morts. Sur la frégate de retour, des vers infectent les clones ; Ahsoka et Barriss survivent dans la soute glaciale. Ép. 9 et 10 (Saleucami) — Obi-Wan et Anakin secourent le Maître Jedi Eeth Koth capturé par Grievous. Blessé, le capitaine Rex est hébergé dans la ferme de Cut Lawquane, un clone déserteur qui s'est fondé une famille pacifique ; Rex respecte finalement le choix humain de Cut. Ép. 11 (Lightsaber Lost) — Un pickpocket dérobe le sabre d'Ahsoka dans les bas-fonds de Coruscant ; le vieux Maître Tera Sinube l'aide à retrouver son arme avec patience. Ép. 12 à 14 (Trilogie de Mandalore) — Obi-Wan retrouve la duchesse Satine Kryze, souveraine pacifiste qu'il a aimée par le passé. Les terroristes Death Watch (dirigés en secret par Pre Vizsla avec Dooku) multiplient les attentats pour provoquer une invasion républicaine ; Obi-Wan et Satine exposent le complot au Sénat.",
+        details: [
+          "L'amitié et le contraste entre Ahsoka (instinctive) et Barriss Offee (disciplinée, attachée aux textes) durant la bataille de Géonosis.",
+          "Cut Lawquane, preuve vivante que les clones ont un libre arbitre et des désirs d'une vie paisible loin des champs de bataille.",
+          "La relation pudique et douloureuse entre Obi-Wan et la duchesse Satine (qui ont tous deux choisi le devoir avant leur amour).",
+          "Le sabre noir antique dégainé par Pre Vizsla."
+        ]
+      },
+      {
+        id: 20,
+        label: "The Clone Wars — S2É20 à S2É22",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Le jeune Boba Fett, déterminé à venger la mort de son père Jango sur Géonosis, s'infiltre incognito parmi un groupe de jeunes cadets clones à bord du croiseur amiral de Mace Windu et d'Anakin. Guidé à distance par l'impitoyable chasseuse de primes Aurra Sing, ainsi que Bossk et Castas, Boba pose un explosif dans la cabine de Windu (manquant de le tuer) puis sabote le vaisseau qui s'écrase sur Vanqor. Mace Windu et Anakin survivent mais sont piégés sous les décombres ; R2-D2 parvient seul à regagner Coruscant pour alerter le Conseil. Aurra Sing exécute des otages devant les caméras pour forcer Windu à se livrer. Sur Florrum, Plo Koon et Ahsoka traquent la bande jusque dans la cantina d'Hondo Ohnaka, où Aurra abandonne Boba pour fuir. Arrêté et enfermé, Boba dit calmement à Mace Windu qu'il ne lui pardonnera jamais.",
+        details: [
+          "L'infiltration glaçante de Boba parmi des cadets clones qui partagent exactement son visage.",
+          "L'apprentissage brutal de Boba auprès d'Aurra Sing, qui le pousse à dépasser sa réticence à tuer des innocents.",
+          "La droiture de Mace Windu qui refuse de s'excuser pour son devoir mais reconnaît le traumatisme d'un orphelin pris dans la guerre."
+        ]
+      },
+      {
+        id: 21,
+        label: "The Clone Wars — S3É05 à S3É07",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 5 (Corruption) — Sur Mandalore neutre et asphyxiée par le blocus commercial, Padmé et Satine découvrent un trafic de thé frelaté organisé par des corrompus du gouvernement local qui empoisonne des écoliers mandaloriens. Ép. 6 (The Academy) — Ahsoka est envoyée incognito comme professeure à l'académie royale de Mandalore. Avec l'aide des étudiants (dont Korkie, le neveu de Satine), elle révèle que la tête du marché noir n'est autre que le Premier ministre Almec, pourtant allié fidèle de la duchesse. Ép. 7 (Assassin) — Ahsoka est secouée par des visions récurrentes où Aurra Sing assassine la sénatrice Padmé Amidala durant une conférence sur Alderaan. Grâce à la maîtrise de sa perception de la Force, Ahsoka déjoue la tentative de tir d'Aurra Sing et capture l'assassine, découvrant que Ziro le Hutt tire les ficelles depuis sa cellule.",
+        details: [
+          "Le glissement de la société mandalorienne vers la corruption interne sous la pression économique de la guerre.",
+          "La découverte de la trahison politique du Premier ministre Almec.",
+          "La maturation des dons de clairvoyance d'Ahsoka, qui apprend à interpréter ses visions sans paniquer."
+        ]
+      },
+      {
+        id: 22,
+        label: "The Clone Wars — S3É02",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Les Séparatistes interceptent un signal et déclenchent une attaque amphibie coordonnée d'envergure sur la planète Kamino, cœur de la production des clones. Grievous et Asajj Ventress dirigent l'assaut pour dérober le modèle génétique original de Jango Fett. Anakin et Obi-Wan rejoignent d'urgence Shaak Ti et les troupes locales (Rex, Cody, Fives et Echo). Les clones défendent chaque couloir et laboratoire face aux droïdes aqua. Pendant l'attaque, le vieux clone difforme 99 court ravitailler les soldats en munitions sous le feu ennemi et est abattu héroïquement dans le couloir. L'offensive séparatiste est finalement repoussée grâce à l'ingéniosité d'Echo et Fives, aussitôt promus soldats ARC par Rex et Cody.",
+        details: [
+          "La défense acharnée de Kamino, véritable foyer natal de tous les clones.",
+          "Le sacrifice émouvant de 99, considéré comme « défectueux » mais honoré comme un frère et un vrai soldat par Rex, Echo et Fives.",
+          "Le duel musclé d'Obi-Wan contre Grievous dans les hangars pluvieux pendant qu'Anakin repousse Ventress dans la salle des cuves génétiques."
+        ]
+      },
+      {
+        id: 23,
+        label: "The Clone Wars — S3É04",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "La Fédération du Commerce décrète un blocus économique brutal sur la planète neutre de Pantora pour la forcer à rejoindre les Séparatistes. Les deux filles du président pantoran Baron Papanoida sont enlevées en pleine capitale par des mercenaires (dont Greedo) à la solde des corporations. Ahsoka et la sénatrice Riyo Chuchi enquêtent discrètement auprès du vaisseau de la Fédération pendant que le baron et son fils traquent les ravisseurs eux-mêmes jusque dans la cantina de Mos Eisley sur Tatooine. Les deux otages sont libérées, prouvant la complicité directe de la Fédération du Commerce, qui est contrainte de lever son blocus.",
+        details: [
+          "Le courage diplomatique et physique de la jeune sénatrice Riyo Chuchi et la détermination du baron Papanoida.",
+          "Le recours de la Fédération du Commerce à des enlèvements mafieux sous couvert de neutralité légale au Sénat."
+        ]
+      },
+      {
+        id: 24,
+        label: "The Clone Wars — S3É08",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Envoyés faire les courses pour préparer une réception officielle de Padmé sur Coruscant, C-3PO et R2-D2 sont abordés et enlevés par les droïdes de Cad Bane. Bane a besoin des plans architecturaux détaillés du Sénat galactique stockés dans la mémoire de R2-D2 pour monter une opération d'infiltration. Les deux droïdes subissent des interrogatoires absurdes mais tenaces ; C-3PO se retrouve démonté et vidé de ses souvenirs immédiats avant d'être reposé dans la rue.",
+        details: [
+          "La minutie de Cad Bane dans la collecte de renseignements sur les défenses du Sénat.",
+          "Le duo comique C-3PO et R2-D2 confronté à la violence froide du milieu criminel des bas-fonds de Coruscant."
+        ]
+      },
+      {
+        id: 25,
+        label: "The Clone Wars — S1É22",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Grâce aux plans volés à R2-D2, Cad Bane et son commando de chasseurs de primes (Aurra Sing, Robonino, Shahan Alama) s'infiltrent en plein cœur du bâtiment du Sénat, neutralisent les gardes et prennent en otage un groupe de sénateurs dont Padmé Amidala et Bail Organa. Anakin, privé de son sabre laser qu'il avait confié à Padmé par affection, se retrouve enfermé et désarmé dans les couloirs et doit improviser seul sans être repéré. Bane négocie en direct avec le chancelier Palpatine pour exiger la libération immédiate du chef mafieux Ziro le Hutt. Après avoir déclenché une explosion visant à éliminer les otages, Bane s'échappe tranquillement avec Ziro libéré, malgré l'intervention rapide d'Anakin qui sauve les sénateurs de justesse.",
+        details: [
+          "L'audace de l'attaque menée au cœur même du pouvoir républicain en plein jour.",
+          "Le détail intime qui change la donne : Anakin avait laissé son sabre laser à Padmé, le forçant à compter uniquement sur son intelligence et sa discrétion.",
+          "L'impuissance du chancelier et du Sénat face à un commando de quelques mercenaires parfaitement coordonnés."
+        ]
+      },
+      {
+        id: 26,
+        label: "The Clone Wars — S3É09",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Gardé dans une geôle hutt sur Nal Hutta, Ziro détient un holojournal contenant des secrets compromettants sur les familles du Grand Conseil Hutt. Il s'évade avec l'aide secrète de sa maîtresse, la chanteuse Sy Snootles, et fuit vers les marécages de Teth pour récupérer l'holojournal dans la tombe de son père. Obi-Wan et le Jedi décontracté et perspicace Quinlan Vos sont chargés de retrouver Ziro, tandis que Cad Bane est engagé par les Hutts pour la même traque. Sur Teth, Sy Snootles révèle qu'elle travaille en réalité pour Jabba le Hutt et abat Ziro à bout portant avant de livrer l'holojournal. Obi-Wan et Vos affrontent Cad Bane dans un duel tendu à travers les marais, mais le chasseur de primes parvient encore à leur filer entre les doigts.",
+        details: [
+          "La personnalité excentrique, impertinente et talentueuse du Maître Jedi Quinlan Vos (capable de lire l'histoire psychométrique des objets qu'il touche).",
+          "La trahison glaciale de Sy Snootles envers Ziro, réglant un conflit interne chez les Hutts loin des lois de la République."
+        ]
+      },
+      {
+        id: 27,
+        label: "The Clone Wars — S3É10 à S3É11",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 10 (Heroes on Both Sides) — Au Sénat, un débat explosif oppose les partisans de la paix et ceux qui souhaitent déréglementer les banques pour financer cinq millions de nouveaux clones. Padmé, épaulée par Ahsoka, voyage clandestinement vers la capitale séparatiste Raxus pour rencontrer son amie et ancienne mentore, la sénatrice Mina Bonteri (et son jeune fils Lux). Mina fait voter une motion de paix au Parlement séparatiste. En réponse secrète, Dooku et Grievous orchestrent un attentat terroriste sur Coruscant qui sabote immédiatement le processus de paix et permet de relancer les crédits militaires. Ép. 11 (Pursuit of Peace) — Alors que Dooku fait assassiner Mina Bonteri en maquillant le meurtre en attaque républicaine, Padmé et Bail Organa tentent de convaincre le Sénat d'arrêter l'escalade financière qui ruine la population. Des chasseurs de primes engagés par le Clan Bancaire attaquent Bail Organa et Padmé dans les rues pour les réduire au silence. Le chancelier Palpatine manœuvre habilement pour faire passer le vote autorisant la dette et les nouveaux soldats.",
+        details: [
+          "La découverte visuelle du cœur de la Confédération des systèmes indépendants (Raxus) : ses citoyens sont des êtres ordinaires convaincus de la corruption de la République.",
+          "L'amitié immédiate entre Ahsoka et le jeune Lux Bonteri, qui nuance l'image binaire de l'ennemi.",
+          "La mécanique des lobbyistes bancaires et du sabotage terroriste pour entretenir le conflit."
+        ]
+      },
+      {
+        id: 28,
+        label: "The Clone Wars — S2É15",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Le sénateur rodien Onaconda Farr, ami proche de la famille de Padmé qui militait activement contre l'extension de la guerre et les commandes de nouveaux clones, meurt soudainement empoisonné dans son appartement de Coruscant. Padmé et Bail Organa refusent de croire à une mort naturelle et enquêtent au sein du petit cercle de collègues du défunt (la sénatrice Lolo Purs, Mee Deechi et Halle Burtoni). Après l'assassinat de Deechi, Padmé tend un piège verbal et découvre que la coupable est l'assistante et amie de Farr, Lolo Purs : celle-ci lui en voulait à mort d'avoir autrefois compromis la sécurité de leur planète par ses alliances passées, et reprochait aux sénateurs de vouloir stopper la guerre contre les Séparatistes.",
+        details: [
+          "L'ambiance de polar politique tendu dans les coulisses du Sénat.",
+          "Le constat que les crimes politiques naissent aussi des haines intimes et des rancunes de camp à l'intérieur même de la République."
+        ]
+      },
+      {
+        id: 29,
+        label: "The Clone Wars — S3É12 à S3É22",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 12 à 14 (Les Sœurs de la Nuit & Savage Opress) — Trahie et laissée pour morte par Dooku sur ordre de Sidious, Asajj Ventress se réfugie sur Dathomir auprès de Mère Talzin et des Sœurs de la Nuit. Elles soumettent un guerrier zabrak massif, Savage Opress (frère de Maul), à une magie noire qui le rend monstrueusement fort et obéissant. Placé comme apprenti secret auprès de Dooku, Savage se retourne contre Dooku et Ventress simultanément avant de fuir sur Dathomir, où Mère Talzin lui révèle que son frère vit encore quelque part dans la Bordure extérieure. Ép. 15 à 17 (Trilogie de Mortis) — Attirés par un signal ancien, Anakin, Obi-Wan et Ahsoka sont aspirés dans un royaume éthéré nommé Mortis abritant le Père (l'équilibre), la Fille (la lumière) et le Fils (l'obscurité). Le Père teste Anakin comme l'Élu ; le Fils corrompt temporairement Ahsoka, tue sa sœur la Fille et tente de séduire Anakin par des visions avant le sacrifice du Père qui brise le lien. Les trois Jedi reprennent conscience dans leur navette sans garder les souvenirs imposés par le Fils. Ép. 18 à 20 (La Citadelle) — Le Maître Jedi Even Piell et le capitaine Wilhuff Tarkin sont détenus dans la prison impénétrable de Lola Sayu car ils détiennent les coordonnées de la route du Nexus. Anakin, Obi-Wan, Ahsoka, Rex, Cody, Echo et Fives s'infiltrent congelés dans la carbonite. Echo est présumé mort dans l'explosion de la navette et Even Piell périt en sauvant les siens ; Tarkin s'impose comme un officier froid et pragmatique. Ép. 21 et 22 (Padawan perdue) — Capturée sur Felucia, Ahsoka est larguée par des chasseurs trandoshans sur la lune de Wasskah ; sans sabre, elle protège de jeunes initiés Jedi effrayés et s'évade avec l'aide du Wookiee Chewbacca.",
+        details: [
+          "La magie verte de Mère Talzin et des Sœurs de la Nuit sur Dathomir.",
+          "L'expérience métaphysique de Mortis et les tensions idéologiques entre la discipline impitoyable de Tarkin et le code défendu par Obi-Wan.",
+          "La perte apparente d'Echo qui endeuille l'escouade (et Fives en particulier).",
+          "Le leadership d'Ahsoka auprès des plus jeunes Padawans aux côtés de Chewbacca."
+        ]
+      },
+      {
+        id: 30,
+        label: "The Clone Wars — S4É01 à S4É19",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 1 à 3 (Mon Cala) — Guerre civile sous-marine opposant les Mon Calamari (prince Lee-Char) aux Quarren manipulés par Riff Tamson ; les deux peuples finissent par s'unir avec l'aide des Jedi et des Gungans. Ép. 4 — Sur Naboo, Jar Jar et les Gungans capturent Grievous au prix du sacrifice du général Tarpals avant un échange de prisonniers tendu. Ép. 5 et 6 — Aventure légère de C-3PO et R2-D2 sur des mondes surréalistes. Ép. 7 à 10 (Arc d'Umbara) — La 501e est confiée au Maître Jedi Pong Krell, qui méprise ouvertement les clones, impose des assauts suicidaires et manipule la 501e et la 212e pour qu'elles s'entre-tuent dans le brouillard. Waxer meurt dans les bras de Rex en révélant la trahison. Rex, Fives, Jesse, Hardcase et Dogma se mutinent et arrêtent Krell, exécuté par Dogma après avoir avoué son mépris des clones. Ép. 11 à 13 (Zygerria) — Anakin, Obi-Wan et Ahsoka libèrent la colonie togruta de Kiros asservie par l'Empire esclavagiste zygerrien. Ép. 14 — Lux Bonteri entraîne Ahsoka dans un pacte risqué avec les Death Watch de Pre Vizsla, dont la cruauté éclate lors de l'incendie d'un village civil. Ép. 15 à 18 (Obi-Wan sous couverture) — Le Conseil simule la mort d'Obi-Wan pour l'infiltrer en chasseur de primes (« Rako Hardeen ») aux côtés de Cad Bane afin de déjouer l'enlèvement de Palpatine sur Naboo, mais cache la ruse à Anakin, provoquant une fissure de confiance profonde. Ép. 19 (Massacre) — Dooku ordonne à Grievous d'exterminer les Sœurs de la Nuit sur Dathomir ; Ventress est la seule grande survivante après l'effondrement de son foyer.",
+        details: [
+          "L'arc d'Umbara : des soldats clones forcés de choisir entre l'obéissance absolue et la survie juste de leurs frères face à un général Jedi perverti.",
+          "La douleur de Rex quand il perd Waxer.",
+          "La perte brutale de confiance d'Anakin envers le Conseil qui lui a menti sur la mort d'Obi-Wan.",
+          "La disparition du clan des Sœurs de la Nuit, qui laisse Ventress sans attache."
+        ]
+      },
+      {
+        id: 31,
+        label: "Tales of the Empire — Ép. 1",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Sur Dathomir, l'assaut de Grievous et de l'armée droïde ravage le clan de la jeune Morgan Elsbeth (la nuit même du massacre). Morgan perd sa famille et survit de justesse ; recueillie par le clan voisin des Sœurs de la Montagne, qui prône la prudence et l'entraide pacifique, elle brûle au contraire de vengeance. Refusant la patience des anciennes, Morgan convainc la fille de la matriarche de tenter un raid désespéré pour récupérer les armes des droïdes ; l'opération tourne au massacre, sa compagne meurt et Morgan se retrouve bannie du clan, enfermée dans une colère sourde et froide qui remplace désormais son chagrin.",
+        details: [
+          "L'événement exact qui brise Morgan Elsbeth au cœur de l'assaut séparatiste sur Dathomir.",
+          "L'opposition entre deux clans de Dathomir : la retenue sage du clan de la Montagne face au ressentiment impétueux de Morgan.",
+          "Le moment où le refus de l'aide et du pardon isole définitivement Morgan."
+        ]
+      },
+      {
+        id: 32,
+        label: "The Clone Wars — S4É20 à S4É22",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 20 (Bounty) — Livrée à elle-même, Asajj Ventress rejoint un temps la bande de chasseurs de primes dirigée par le jeune Boba Fett (avec Bossk, Dengar et Latts Razzi) pour escorter un coffre sur Quarzite. Découvrant que le coffre contient une jeune femme promise de force à un seigneur de guerre tyrannique, Ventress refuse la cruauté gratuite, se retourne contre Boba et libère la jeune femme en encaissant seule la part de la récompense. Ép. 21 et 22 (Brothers & Revenge) — Guidé par un talisman de Mère Talzin, Savage Opress retrouve son frère Maul dans les montagnes de déchets de Lotho Minor. Maul a survécu coupé en deux mais il est devenu fou, muni d'une prothèse arachnéenne de bric-à-brac et murmurant sans fin le nom de « Kenobi ». Savage le ramène sur Dathomir où Mère Talzin lui restaure l'esprit et lui façonne de nouvelles jambes cybernétiques. Ivre de vengeance, Maul massacre un village civil pour attirer Obi-Wan ; celui-ci affronte seul les deux frères et est sauvé par une alliance de circonstance avec Ventress. Maul et Savage échappent encore, mais Obi-Wan mesure la menace déchaînée.",
+        details: [
+          "Le glissement moral d'Asajj Ventress, qui s'humanise et choisit de protéger une victime malgré sa dureté.",
+          "La folie de Maul née de sa haine obsessionnelle envers Obi-Wan, puis sa restauration brutale par la magie de Talzin.",
+          "L'alliance surprenante et électrique entre Obi-Wan et Ventress dans le vaisseau en fuite."
+        ]
+      },
+      {
+        id: 33,
+        label: "The Clone Wars — S5É02 à S5É13",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 2 à 5 (Arc d'Onderon) — Sur Onderon occupée par les Séparatistes, Anakin, Obi-Wan, Ahsoka et Rex forment secrètement un petit groupe rebelle mené par Steela Gerrera, son frère impétueux Saw Gerrera et Lux Bonteri aux méthodes de guérilla urbaine. Les rebelles soulèvent la population et chassent les droïdes, mais Steela périt en sauvant le roi Ramsis Dendup, laissant Saw rongé par la douleur et la radicalité. Ép. 6 à 9 (Initiés Jedi) — Ahsoka accompagne six jeunes apprentis Jedi (Petro, Katooni, Byph, Gungi le Wookiee, Zatt et Ganodi) sur la planète glacée d'Ilum pour récolter leur cristal kyber et construire leur sabre laser avec le vieux droïde architecte Huyang. Au retour, leur vaisseau est attaqué par Hondo Ohnaka, puis les jeunes coopèrent brièvement avec lui lorsque Grievous débarque et ravage la base pirate. Ép. 10 à 13 (Escouade D) — Le minuscule colonel Meebur Gascon dirige un commando composé de droïdes (R2-D2, WAC-47, QT-KT) pour dérober un module de cryptage séparatiste. Échoués sur Abafar, ils rencontrent Gregor, un commando clone amnésique qui retrouve sa mémoire et son sens du devoir en se sacrifiant apparemment dans une explosion pour permettre aux droïdes d'arrêter un croiseur kamikaze.",
+        details: [
+          "L'apparition de Saw Gerrera (et de sa sœur Steela), ainsi que le thème de l'entraînement des insurrections locales par la République.",
+          "Le droïde Huyang, gardien millénaire de la fabrication des sabres laser Jedi.",
+          "Le sacrifice héroïque du clone Gregor sur Abafar, et la ténacité de Gascon qui apprend à respecter les droïdes comme de vrais soldats."
+        ]
+      },
+      {
+        id: 34,
+        label: "The Clone Wars — S5É01",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Semant la terreur et le pillage dans la Bordure extérieure, Maul et Savage Opress tentent de soumettre la bande de pirates d'Hondo Ohnaka sur Florrum. Hondo refuse et conclut un pacte avec Obi-Wan Kenobi et la Maître Jedi Adi Gallia. Un affrontement furieux éclate dans les couloirs et le canyon : Savage Opress transperce et tue Adi Gallia, puis Obi-Wan renverse la situation seul en combattant simultanément les deux frères, tranchant le bras de Savage et forçant Maul à battre en retraite dans une capsule endommagée.",
+        details: [
+          "Le sang-froid exemplaire d'Obi-Wan en duel, changeant de style de combat pour surprendre Maul et Savage.",
+          "La mort de la membre du Conseil Adi Gallia.",
+          "La loyauté opportuniste d'Hondo qui combat vaillamment pour reprendre son repaire."
+        ]
+      },
+      {
+        id: 35,
+        label: "The Clone Wars — S5É14 à S5É20",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 14 à 16 (Le Collectif des Ombres) — Maul et Savage forgent une alliance criminelle regroupant Death Watch (Pre Vizsla et Bo-Katan Kryze), les Pykes, le Soleil Noir et les Hutts, et prennent le contrôle de Mandalore. Pre Vizsla trahit Maul ; ce dernier s'évade avec l'ancien Premier ministre Almec, défie Vizsla en duel loyal, le décapite et s'empare du Sabre noir. Bo-Katan refuse de se soumettre et s'enfuit. Obi-Wan accourt seul pour sauver Satine mais est capturé : Maul exécute froidement la duchesse sous les yeux d'Obi-Wan pour le briser. Bo-Katan libère Obi-Wan au cœur d'une guerre civile. Dark Sidious débarque en personne sur Mandalore, tue Savage Opress et torture Maul aux éclairs de Force en affirmant qu'il a encore un usage pour lui. Ép. 17 à 20 (Attentat au Temple & procès d'Ahsoka) — Un attentat meurtrier secoue le hangar du Temple Jedi. Accusée à tort après la mort de Letta Turmond dans sa cellule, Ahsoka s'évade pour prouver son innocence aux côtés d'Asajj Ventress. Exclue de l'Ordre Jedi par un Conseil qui cède à la pression de Tarkin et du Sénat, Ahsoka risque la peine de mort. Anakin démasque la vraie coupable à temps : Barriss Offee, amère et persuadée que l'Ordre a trahi ses idéaux en devenant une machine de guerre. Le Conseil propose à Ahsoka de réintégrer l'Ordre comme Chevalier Jedi, mais profondément blessée par la méfiance de ses pairs, elle refuse et descend seule les marches du Temple.",
+        details: [
+          "La double tragédie d'Obi-Wan (mort de Satine dans ses bras) et de Maul (mort de Savage et supériorité terrifiante de Sidious).",
+          "L'héroïsme indépendant de Bo-Katan qui refuse la soumission.",
+          "Le réquisitoire lucide et troublant de Barriss Offee devant le tribunal militaire sur la militarisation des Jedi.",
+          "Le départ silencieux d'Ahsoka, qui laisse Anakin seul face au Conseil."
+        ]
+      },
+      {
+        id: 36,
+        label: "The Clone Wars — S6É01 à S6É13",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Ép. 1 à 4 (Les puces inhibitrices) — Sur Ringo Vinda, le clone Tup entre en transe et exécute la Maître Jedi Tiplar en murmurant « Les bons soldats suivent les ordres ». Sur Kamino, son ami Fives retire une puce organique implantée dans le cerveau de tous les clones depuis le stade embryonnaire. Tup meurt ; Fives retire sa propre puce et fuit sur Coruscant avertir Anakin et Rex. Drogé et accusé à tort d'avoir attenté à la vie du chancelier Palpatine, Fives est abattu par le commandant clone Fox avant d'avoir convaincu ses amis ; l'affaire est classée sous le nom d'un parasite. Ép. 5 à 7 (Le Clan Bancaire) — Rush Clovis reprend contact avec Padmé sur Scipio mais s'allie secrètement à Dooku. Anakin perd son contrôle par jalousie envers Clovis ; la République nationalise les banques sous l'autorité directe de Palpatine, tandis que Clovis se sacrifie pour sauver Padmé. Ép. 8 et 9 (Bardotta) — Mace Windu et Jar Jar Binks empêchent Mère Talzin d'aspirer la Force vivante de la reine Julia. Ép. 10 (The Lost One) — Sur la lune d'Oba Diah, Obi-Wan et Anakin apprennent auprès des Pykes que le comte Dooku (sous le pseudonyme « Tyranus ») a commandé l'assassinat de Sifo-Dyas et supervisé la création de l'armée clone ; le Conseil choisit de taire ce scandale. Ép. 11 à 13 (La quête de Yoda) — Guidé par la voix de feu Qui-Gon Jinn, Yoda se rend sur Dagobah, la Source de la Vie et Moraband, affronte ses propres peurs intérieures et apprend la voie vers la persistance de la conscience après la mort tout en repoussant une attaque psychique de Sidious et Dooku.",
+        details: [
+          "La découverte solitaire de Fives, qui meurt dans les bras de Rex en suppliant ses frères de chercher la vérité sur la puce biologique.",
+          "La révélation que « Tyranus » et Dooku ne font qu'un derrière la création des clones, et le silence embarrassé du Conseil.",
+          "Le transfert du contrôle du Clan Bancaire directement entre les mains du chancelier Palpatine.",
+          "L'apprentissage spirituel de Yoda auprès de la conscience de Qui-Gon."
+        ]
+      },
+      {
+        id: 37,
+        label: "The Clone Wars — S7É05 à S7É08",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Après son départ de l'Ordre Jedi, Ahsoka Tano descend vivre dans les niveaux inférieurs de Coruscant (niveau 1313) sur sa speeder bike défaillante. Elle se lie d'amitié avec deux sœurs débrouillardes et endettées, Trace (pilote idéaliste mais naïve) et Rafa Martez (pragmatique, endurcie par la perte de ses parents). Les sœurs lui racontent comment une mission Jedi passée a indirectement causé la mort de leurs parents avant que le Jedi ne s'excuse froidement en évoquant « la volonté de la Force ». Embarquée dans un transport d'épice destiné au Syndicat des Pykes sur Oba Diah, l'équipe est capturée après que Trace a jeté la cargaison par panique. Ahsoka utilise discrètement sa sagesse et son entraînement pour faire évader les sœurs et attirer l'attention de Bo-Katan Kryze et d'Ursa Wren, qui l'observent depuis les toits et viennent lui proposer un pacte sur Mandalore.",
+        details: [
+          "Le regard lucide des gens ordinaires de Coruscant sur les Jedi, perçus comme des généraux distants et coupés de la souffrance des civils.",
+          "L'apprentissage de l'humilité par Ahsoka, qui agit sans brandir son identité Jedi ni son sabre.",
+          "Le premier contact entre Ahsoka et Bo-Katan Kryze."
+        ]
+      },
+      {
+        id: 38,
+        label: "The Clone Wars — S7É01 à S7É04",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Sur Anaxes, la République subit des défaites répétées parce que les droïdes de l'amiral Trench anticipent chaque stratégie inventée par le capitaine Rex. Suspectant une source cachée, Rex s'allie à Anakin Skywalker et à la Clone Force 99 — dite « le Bad Batch » — quatre clones modifiés génétiquement aux capacités hors normes : Hunter (sens surdéveloppés), Wrecker (force colossale), Tech (génie informatique) et Crosshair (tireur d'élite glacial). L'équipe découvre que le signal provient en réalité de la mémoire cérébrale d'Echo, le camarade de Rex cru mort à la Citadelle. Infiltrés sur Skako Minor, ils libèrent Echo retenu en stase et greffé en cyborg dans le serveur du Techno-Syndicat. Au prix d'un affrontement brutal contre les guerriers poletecs et les droïdes, Echo récupère son libre arbitre, aide Anakin à faire sauter les cuirassés d'Anaxes (Anakin tue finalement l'amiral Trench) et décide de quitter la 501e pour rejoindre définitivement le Bad Batch.",
+        details: [
+          "La personnalité contrastée de chaque membre du Bad Batch face aux « Réguliers » (et la friction initiale entre Crosshair et Rex).",
+          "L'émotion contenue lorsque Rex retrouve Echo vivant, transformé physiquement mais intact moralement.",
+          "La décision d'Anakin d'abattre froidement l'amiral Trench une fois le code récupéré."
+        ]
+      },
+      {
+        id: 39,
+        label: "The Clone Wars — S7É09",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Bo-Katan conduit Ahsoka auprès d'Anakin et Obi-Wan pour réclamer une aide militaire urgente : Maul est revenu sur Mandalore et la guerre fait rage. Les retrouvailles entre Ahsoka et Anakin sont sincères et chaleureuses ; Anakin lui remet ses deux sabres laser améliorés et modifiés en lames bleues, et la 501e légion lui rend hommage en peignant le visage togruta d'Ahsoka sur leurs casques clones. Au moment même de lancer l'assaut, Obi-Wan annonce que Grievous a attaqué Coruscant et que le chancelier Palpatine est kidnappé. Anakin et Obi-Wan doivent repartir d'urgence sauver le chancelier, mais Anakin divise la 501e et laisse Rex (tout juste promu commandant) et la 332e compagnie mener le siège de Mandalore aux côtés d'Ahsoka. Ahsoka saute dans le vide en pleine bataille aérienne, prend pied dans les faubourgs en flammes et s'enfonce dans les souterrains de Mandalore où l'attend Maul.",
+        details: [
+          "L'hommage silencieux des clones de la 332e compagnie qui peignent le casque d'Ahsoka.",
+          "Les lames des sabres d'Ahsoka passées au bleu par Anakin, geste d'attachement fraternel.",
+          "La séparation immédiate des fronts : Anakin et Obi-Wan partent secourir Coruscant tandis qu'Ahsoka descend seule affronter Maul."
+        ]
+      },
+      {
+        id: 40,
+        label: "Film — Épisode III : La Revanche des Sith",
+        type: "Film",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: true,
+        pitch: "En pleine bataille orbitale de Coruscant, Anakin et Obi-Wan infiltrent le vaisseau amiral de Grievous pour libérer Palpatine. Anakin désarme le comte Dooku puis, encouragé par Palpatine, le décapite sans procès malgré son malaise. De retour à Coruscant, Anakin apprend que Padmé est enceinte mais est assailli de cauchemars la montrant mourir en couches. Palpatine le nomme son représentant personnel au Conseil Jedi, mais le Conseil refuse de lui accorder le rang de Maître et lui demande en secret d'espionner le chancelier. Meurtri et isolé, Anakin se tourne vers Palpatine qui lui raconte la légende de Dark Plagueis. Tandis qu'Obi-Wan élimine le général Grievous sur Utapau, Palpatine révèle à Anakin qu'il est Dark Sidious. Mace Windu arrête le chancelier et le désarme ; convaincu qu'il a besoin du savoir de Sidious pour sauver Padmé, Anakin tranche la main de Windu, permettant à Sidious de projeter le Maître Jedi dans le vide. Anakin prête allégeance au seigneur Sith, devient Dark Vador, mène la 501e dans l'assaut du Temple Jedi tandis que Sidious déclenche l'Ordre 66 : partout dans la galaxie, les clones se retournent contre leurs généraux Jedi. Palpatine proclame le premier Empire galactique au Sénat sous les applaudissements. Obi-Wan et Yoda survivent et découvrent les enregistrements du Temple. Sur Mustafar, Vador exécute les chefs séparatistes, étrangle Padmé sous le coup de la rage, puis affronte Obi-Wan sur la lave ; Obi-Wan l'emporte et le laisse brûler sur la berge. Yoda affronte Sidious au Sénat sans parvenir à le vaincre et choisit l'exil. Sur Polis Massa, Padmé met au monde des jumeaux (Luke et Leia) avant de mourir. Vador est reconstruit dans son armure noire respiratoire et apprend de Sidious qu'il a tué Padmé dans sa colère. Obi-Wan confie Luke à Owen et Beru Lars sur Tatooine, tandis que Leia est adoptée par Bail Organa sur Alderaan.",
+        details: [
+          "L'exécution instantanée et sans émotion de l'Ordre 66 par les clones.",
+          "La réaction glaciale du Sénat qui applaudit la fin de la démocratie (« C'est ainsi que s'éteint la liberté… sous un tonnerre d'applaudissements »).",
+          "Le déséquilibre tragique du duel sur Mustafar : Obi-Wan pleure son frère tandis qu'Anakin est consumé par la haine.",
+          "Les dernières paroles de Padmé qui affirme qu'il reste encore du bon en Anakin."
+        ]
+      },
+      {
+        id: 41,
+        label: "The Clone Wars — S7É10 à S7É12",
+        type: "Série",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Sur Mandalore, Ahsoka et Rex traquent Maul dans les égouts et les charpentes en flammes du dôme de Sundari. Maul propose une alliance désespérée à Ahsoka en révélant la vérité qu'il a entrevue : la guerre entière est une mise en scène de Sidious et Anakin Skywalker a été manipulé pour devenir l'instrument du mal. Bouleversée et incrédule, Ahsoka refuse de s'associer à Maul, l'affronte dans un duel acrobatique sur les poutres suspendues et finit par le capturer. Embarqués à bord d'un croiseur Venator en route vers Coruscant, Ahsoka et Rex reçoivent soudain la terrible onde de choc : Anakin bascule et l'Ordre 66 frappe. Rex lutte quelques secondes en larmes contre sa programmation (« Trouve Fives… ! ») avant d'ouvrir le feu sur Ahsoka. Ahsoka s'enfuit dans les coursives, libère Maul comme diversion sanglante, capture Rex avec l'aide des droïdes et lui retire chirurgicalement la puce inhibitrice. Maul détruit les réacteurs hyperspatiaux pour s'échapper, envoyant le croiseur s'écraser sur une lune enneigée. Ahsoka et Rex échappent de justesse aux clones qui meurent dans le crash, ensevelissent avec dignité les corps des soldats de la 332e sous leurs casques peints, et Ahsoka abandonne l'un de ses sabres bleus dans la neige.",
+        details: [
+          "L'écho tragique de Fives : Rex prononce le nom de son frère défunt et donne à Ahsoka l'indice exact qui lui permet de découvrir la puce.",
+          "La manière dont Ahsoka ressent la chute d'Anakin à travers la Force au moment même de l'assaut du bureau de Windu.",
+          "La sobriété silencieuse de la fin dans la neige : le deuil des clones forcés de tuer leurs amis et le dépôt des casques peints sur les tombes."
+        ]
+      },
+      {
+        id: 42,
+        label: "Tales of the Jedi — Ép. 5",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "Retour sur un entraînement intense qu'Anakin Skywalker avait imposé à Ahsoka durant la guerre des Clones : insatisfait de ses résultats face à un simple exercice de droïdes d'entraînement au Temple, Anakin l'avait placée au milieu d'un cercle de clones armés (menés par Rex) équipés de fusils à plasma réglés en mode étourdissant, lui ordonnant de tenir et de parer tous les tirs simultanément. Épuisée et blessée à répétition, Ahsoka avait tenu bon jusqu'à maîtriser une défense circulaire parfaite. Cet entraînement brutal et exigeant éclaire exactement l'évasion tout juste vécue : c'est cette endurance face aux tirs multiples des clones qui a permis à Ahsoka de rester vivante sur la passerelle du croiseur lors de l'Ordre 66.",
+        details: [
+          "La méthode d'entraînement radicale mais protectrice d'Anakin, qui refusait de se contenter d'exercices théoriques.",
+          "La correspondance visuelle directe avec l'Ordre 66 vu à l'étape 41 : le cercle des clones sur la passerelle reproduit exactement la mise en scène de l'exercice."
+        ]
+      },
+      {
+        id: 43,
+        label: "Tales of the Empire — Ép. 4",
+        type: "Anthologie",
+        era: "Prélogie & Clone Wars",
+        alreadySeen: false,
+        pitch: "L'Ordre Jedi s'effondre et l'Empire prend le contrôle. Emprisonnée pour son attentat passé contre le Temple, Barriss Offee reçoit la visite de Lyn Rakish (la Quatrième Sœur), une ancienne Jedi devenue Inquisitrice. Lyn propose à Barriss de troquer sa cellule contre une liberté sous contrôle au service de l'Inquisitorius impérial. Barriss est transférée à la forteresse où elle subit un entraînement impitoyable face à d'autres prisonniers sensibles à la Force, supervisé par le Grand Inquisiteur. Lors de l'épreuve éliminatoire finale dans l'arène, Barriss tue froidement un candidat rival pour survivre et obtient son sabre double rouge, avant d'être présentée à Dark Vador.",
+        details: [
+          "Le recrutement coercitif des anciens Jedi survivants et leur brutalisation rapide par la compétition mortelle au sein de l'Inquisitorius.",
+          "L'ironie morale de la situation : Barriss, qui critiquait la violence militaire des Jedi, est broyée par une institution infiniment plus impitoyable."
+        ]
+      },
+
+      // --- Ère 2 : Empire (44 à 56) ---
+      {
+        id: 44,
+        label: "The Bad Batch — Saison 1",
+        type: "Série",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Au tout début du règne impérial, la Clone Force 99 (Hunter, Wrecker, Tech, Echo et Crosshair) assiste à l'Ordre 66 sur Kaller (le jeune Padawan Caleb Dume s'enfuit). Contrairement aux clones réguliers, la mutation génétique du groupe rend leurs puces inopérantes — à l'exception de Crosshair, dont le comportement devient glacial et impitoyable sous l'influence d'une puce amplifiée par l'amiral Tarkin. L'escouade refuse d'exécuter des réfugiés innocents sur Onderon, s'enfuit de Kamino et emmène avec elle une fillette clone intacte nommée Omega. Installés sur Ord Mantell auprès de la trandoshane Cid qui leur fournit des contrats de mercenaires, ils croisent le capitaine Rex (qui retire la puce instable de Wrecker sur Bracca), aident la famille d'Hera Syndulla sur Ryloth et sauvent le clone Gregor. En parallèle, l'Empire démantèle progressivement l'armée clone pour des recrues humaines (projet War-Mantle) : le vice-amiral Rampart bombarde et engloutit définitivement Tipoca City sur Kamino. Le Bad Batch échappe à la destruction de sa ville natale ; Crosshair révèle qu'on lui a déjà retiré sa puce mais qu'il choisit volontairement de servir l'Empire.",
+        details: [
+          "L'effacement brutal de la génération clone au profit de recrues humaines engagées ou conscriptes.",
+          "Le choix volontaire de Crosshair qui fracture définitivement la fraternité du groupe.",
+          "L'attachement paternel de Hunter, Tech, Wrecker et Echo envers Omega, premier clone féminin génétiquement pur.",
+          "La destruction complète des installations de Kamino."
+        ]
+      },
+      {
+        id: 45,
+        label: "The Bad Batch — Saison 2",
+        type: "Série",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Cherchant à vivre loin de l'Empire tout en remplissant des contrats périlleux pour Cid, le Bad Batch découvre les machinations impériales : le projet de loi de recrutement défendu par l'amiral Rampart, malgré l'opposition courageuse de la sénatrice Chuchi qui milite pour la pension et les droits des anciens clones. Echo quitte temporairement le groupe pour rejoindre le réseau clandestin de Rex qui libère des clones prisonniers. Du côté impérial, Crosshair subit la cruauté méprisante du lieutenant Nolan envers un clone mourant sur un avant-poste glacé et abat Nolan de sang-froid avant d'être capturé et livré aux expérimentations secrètes du Dr Hemlock. Sur Pabu, havre paisible adopté par le groupe, la tranquillité est brisée : lors d'une infiltration risquée au sommet impérial sur Eriadu afin d'identifier Hemlock, le téléphérique est pris au piège. Tech coupe lui-même le câble et se sacrifie dans le vide (« Quand est-ce qu'on a déjà suivi les ordres ? ») pour sauver Hunter, Wrecker, Echo et Omega. De retour chez Cid pour se replier, celle-ci trahit froidement l'escouade en la livrant au Dr Hemlock : Omega est capturée et transférée au complexe ultra-secret du mont Tantiss sur Wayland, où elle découvre que Crosshair y est déjà retenu prisonnier.",
+        details: [
+          "La lutte politique discrète et digne menée au Sénat par la sénatrice Riyo Chuchi pour les vétérans clones oubliés.",
+          "L'évolution bouleversante de Crosshair, qui découvre l'inhumanité de l'Empire qui le considère comme un outil jetable.",
+          "Le sacrifice héroïque de Tech sur Eriadu, qui marque durablement la famille du Bad Batch.",
+          "La trahison amère de Cid et la découverte du mont Tantiss dirigé par le Dr Royce Hemlock."
+        ]
+      },
+      {
+        id: 46,
+        label: "The Bad Batch — Saison 3",
+        type: "Série",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Retenue prisonnière au mont Tantiss où l'Empire mène des tests sanguins secrets liés au « taux M » (pour un projet impérial classifié appelé Projet Nécromancien), Omega noue une alliance de survie avec Crosshair (dont la main tremble désormais sous le trauma) et le chien Batcher. Ils s'évadent ensemble et retrouvent Hunter et Wrecker sur une planète reculée. Asajj Ventress apparaît pour tester le potentiel mystique d'Omega à la demande de Fennec Shand et avertit que la jeune fille attire trop de dangers. Alors que la scientifique Emerie Karr bascule moralement face à la cruauté de Hemlock envers les enfants sensibles à la Force enlevés dans la galaxie, Hemlock déploie des assassins clones modifiés (CX) et reprend Omega de force pour la ramener à Tantiss. Hunter, Wrecker, Echo et Crosshair montent une opération d'assaut désespérée sur Tantiss, libèrent Omega, les enfants prisonniers et les clones cobayes (tandis que la créature de Zillo s'échappe et ravage la base), abattent Hemlock au bord de la passerelle et détruisent les installations de données du projet. Rentrés sur Pabu, Hunter, Wrecker et Crosshair choisissent enfin de poser leurs armes et de vieillir en paix ; dans la scène finale située des années plus tard, Omega devenue adulte dit au revoir à un Hunter vieillissant pour s'engager comme pilote au sein de la rébellion.",
+        details: [
+          "Le lien d'affection silencieux mais indestructible qui réunit Crosshair et Omega.",
+          "La réapparition marquante de Ventress, dont le ton est devenu posé et protecteur.",
+          "Le coût humain du Projet Nécromancien dirigé par Hemlock (enlèvement de bébés et d'enfants sensibles à la Force).",
+          "La survie méritée des clones sur Pabu loin du front."
+        ]
+      },
+      {
+        id: 47,
+        label: "Tales of the Empire — Ép. 5",
+        type: "Anthologie",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Devenue Inquisitrice sous l'autorité de la Quatrième Sœur (Lyn), Barriss Offee est envoyée traquer un jeune Jedi survivant caché dans un village de montagne isolé. Bien que les habitants soient pacifiques et protègent sincèrement le fugitif, Lyn cède à la brutalité gratuite et massacre froidement des civils innocents pour semer la terreur. Écœurée par cette cruauté qui lui rappelle tout ce qu'elle refusait de cautionner, Barriss s'interpose avec la Force, sauve le Jedi, repousse sa propre compagne et tourne définitivement le dos à l'Inquisitorius et à son rôle de chasseuse impériale.",
+        details: [
+          "Le contraste brutal entre Lyn, qui exécute sans hésiter pour impressionner ses supérieurs, et Barriss qui prend conscience de la folie meurtrière de l'Empire.",
+          "Le rejet net de la violence inquisitoriale au profit de la protection de la vie."
+        ]
+      },
+      {
+        id: 48,
+        label: "Tales of the Jedi — Ép. 6",
+        type: "Anthologie",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Sur Naboo, lors des funérailles de Padmé Amidala, Ahsoka observe discrètement la procession depuis la foule. Bail Organa la repère, lui assure qu'il sait garder son secret et lui laisse un communicateur crypté en lui disant que si elle change un jour d'avis, sa cause aura besoin d'elle. Quelques années plus tard, Ahsoka mène une existence modeste d'ouvrière agricole sous le nom d'Ashla dans un petit village écrasé par l'Empire. Un incident de tracteur manque de tuer une villageoise ; Ahsoka utilise instinctivement la Force pour la sauver. Le frère de la jeune femme, terrifié à l'idée de représailles impériales, la dénonce. Un Inquisiteur sinistre débarque, incendie le village et exige qu'Ahsoka se rende. Désarmée au départ, elle esquive tranquillement chaque attaque, arrache le sabre double rouge des mains de l'Inquisiteur et l'abat d'un seul geste net avant d'activer enfin le communicateur laissé par Bail Organa.",
+        details: [
+          "La solitude pesante d'Ahsoka lors des funérailles de Padmé, portant le poids de son départ et de la disparition d'Anakin.",
+          "La paranoïa quotidienne des civils ordinaires sous l'Empire, prêts à dénoncer celle qui vient de sauver leur propre famille par peur du feu impérial.",
+          "La maîtrise calme et foudroyante d'Ahsoka qui neutralise un Inquisiteur en quelques secondes à mains nues."
+        ]
+      },
+      {
+        id: 49,
+        label: "Maul – Seigneur de l'ombre — Saison 1",
+        type: "Série",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Dans la période troublée qui suit la fin de la guerre des Clones et l'affirmation du pouvoir impérial, Maul réapparaît au cœur de la pègre galactique pour rebâtir son empire criminel à l'abri du regard de l'Empereur. Prémisse officielle connue : la saison suit Maul alors qu'il manœuvre entre les syndicats de l'ombre et forme une nouvelle apprentie dans une galaxie de plus en plus verrouillée par l'Empire. (Note d'honnêteté factuelle : cette série étant sortie au printemps 2026 sans recherche en ligne activée pour ce tour, aucun rebondissement ni dénouement épisode par épisode non vérifié n'a été inventé ici.)",
+        details: [
+          "Se situe chronologiquement au tout début de l'ère impériale, alors que Maul tente de reconstruire un réseau criminel puissant à l'écart des Inquisiteurs.",
+          "La prudence éditoriale est volontairement appliquée pour ne fournir que des éléments certains."
+        ]
+      },
+      {
+        id: 50,
+        label: "Tales of the Underworld — Ép. 1",
+        type: "Anthologie",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Asajj Ventress se réveille grâce à la magie des Sœurs de la Nuit, qui lui accordent une seconde chance de vivre — mais au prix d'une condition stricte : elle ne pourra jamais vivre d'amour véritable si elle choisit de revenir parmi les vivants. Isolée et discrète dans un spatioport sous occupation impériale, elle croise par hasard la route de Lyco Strata, un jeune Jedi survivant en fuite traqué par un Inquisiteur. Bien qu'elle préfère d'abord ne s'occuper que de sa propre survie, Ventress affronte l'Inquisiteur, s'évade avec Lyco et accepte à contrecœur de l'aider à rejoindre un réseau clandestin capable de le mettre à l'abri.",
+        details: [
+          "Le prix spirituel douloureux attaché à la résurrection de Ventress.",
+          "Le rapport râleur mais protecteur qui s'installe immédiatement entre une ancienne assassine revenue de la mort et un jeune Padawan déboussolé."
+        ]
+      },
+      {
+        id: 51,
+        label: "Tales of the Underworld — Ép. 2",
+        type: "Anthologie",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "En fuite avec Lyco Strata pour quitter les systèmes sous surveillance impériale, Ventress doit solliciter de vieux contacts du milieu criminel et s'allier à des contrebandiers peu fiables. La cohabitation est tendue : le jeune Jedi réagit avec idéalisme et compassion face à la misère des populations croisées, tandis que Ventress impose un pragmatisme cynique et méfiant pour survivre aux embuscades et aux trahisons du milieu. Un accrochage violent avec une bande criminelle teste la confiance fragile entre les deux fugitifs.",
+        details: [
+          "L'apprentissage mutuel en cours de route : Lyco découvre la rudesse réelle des bas-fonds galactiques, Ventress réalise que le cynisme absolu ne suffit pas à combler sa solitude."
+        ]
+      },
+      {
+        id: 52,
+        label: "Tales of the Underworld — Ép. 3",
+        type: "Anthologie",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Réfugiés dans une communauté reculée écrasée par un gang local brutal, Ventress et Lyco sont confrontés à un choix moral direct : fuir discrètement pour préserver leur couverture ou intervenir pour protéger des habitants sans défense. Ventress choisit de combattre aux côtés de Lyco pour repousser les oppresseurs et libérer la bourgade. La mission accomplie, les deux compagnons comprennent que leurs voies se séparent : Lyco poursuit sa propre route avec courage tandis que Ventress repart seule dans l'ombre avec une humanité apaisée.",
+        details: [
+          "Le choix volontaire d'Asajj Ventress d'aider des inconnus sans réclamer ni récompense ni gloire, rompant avec son repli égoïste."
+        ]
+      },
+      {
+        id: 53,
+        label: "Film — Solo: A Star Wars Story",
+        type: "Film",
+        era: "Empire",
+        alreadySeen: true,
+        pitch: "Sur les chantiers navals industriels de Corellia, les jeunes voleurs Han et Qi'ra tentent de fuir le contrôle impitoyable du gang de Lady Proxima en achetant leur passage avec du coaxium. Han passe la barrière mais Qi'ra est recapturée ; Han jure de revenir la chercher et s'engage dans la flotte impériale (où un officier lui donne le nom « Solo »). Trois ans plus tard, simple soldat dans la boue de la guerre de Mimban, il découvre la bande de braqueurs de Tobias Beckett, rencontre le Wookiee Chewbacca enfermé dans une fosse et s'enfuit avec eux. Après un braquage de train sur Vandor saboté par Enfys Nest (coûtant la vie à Rio et Val), la bande doit une fortune à l'Aube Écarlate. Sur le yacht de Dryden Vos, Han retrouve avec stupeur Qi'ra devenue lieutenant de Vos. Pour payer leur dette, ils volent du coaxium brut dans les mines de Kessel avec Lando Calrissian et sa droïde militante L3-37 à bord du Faucon Millenium (L3 est détruite et intégrée à l'ordinateur du vaisseau) et traversent le Maelström de Kessel en un temps record. Sur Savareen, Enfys Nest révèle que son gang est une cellule de résistance contre l'oppression de l'Aube Écarlate. Beckett trahit le groupe ; Han choisit d'aider Enfys, abat Beckett d'un tir immédiat avant que celui-ci n'ouvre le feu, tandis que Qi'ra tue Dryden Vos au sabre mais s'enfuit sur le yacht et rend compte en secret par hologramme au véritable chef de l'Aube Écarlate : Maul. Quelque temps plus tard, Han bat Lando au sabacc en neutralisant sa carte cachée et gagne le Faucon Millenium.",
+        details: [
+          "La leçon cynique répétée par Beckett (« Ne fais confiance à personne ») qui forge directement le tempérament méfiant et rapide de Han (qui tire le premier).",
+          "La découverte que Maul dirige l'Aube Écarlate dans l'ombre.",
+          "Le rôle d'Enfys Nest, qui remet son coaxium aux premiers noyaux rebelles.",
+          "La mémoire de L3-37 fusionnée dans l'ordinateur de navigation du Faucon Millenium."
+        ]
+      },
+      {
+        id: 54,
+        label: "Obi-Wan Kenobi",
+        type: "Série",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Dix ans après la chute de la République, Obi-Wan vit isolé dans une grotte sur Tatooine, travaille à la chaîne comme dépeceur de viande et veille à distance sur Luke (au grand dam d'Owen Lars). Pour l'attirer hors de sa retraite, la Troisième Sœur inquisitrice (Reva) engage des mercenaires qui enlèvent la jeune princesse Leia Organa sur Alderaan. Bail Organa supplie Obi-Wan d'intervenir. Kenobi quitte Tatooine, sauve Leia sur Daiyu (où il apprend avec horreur par Reva qu'Anakin est toujours en vie sous l'armure de Dark Vador) et affronte sa propre culpabilité. Sur Mapuzo, aidés par le réseau clandestin « La Voie » mené par Tala Durith, ils sont rejoints par Dark Vador : terrifié et diminué dans son lien à la Force, Obi-Wan est traîné à travers le feu avant d'être sauvé par Tala. Capturée à nouveau, Leia est emmenée dans la Forteresse Inquisitorius sur Nur ; Obi-Wan et Tala s'y infiltrent pour la libérer. Retrouvés sur Jabiim, Tala se sacrifie pour retenir les troupes impériales pendant qu'Obi-Wan découvre le secret de Reva : ancienne novice du Temple Jedi rescapée du massacre, elle cherchait avant tout à se venger de Vador (qui la transperce froidement avant de partir). Dans l'épisode final, Obi-Wan attire Vador seul sur une lune rocheuse pour laisser fuir le vaisseau des réfugiés : reconnecté pleinement à la Force grâce au souvenir lumineux de Luke et Leia, Obi-Wan brise le masque respiratoire de Vador et entend la voix torturée d'Anakin assumer lui-même son choix (« Ce n'est pas toi qui as tué Anakin Skywalker. C'est moi »). Obi-Wan l'épargne et repart. Sur Tatooine, Reva choisit d'épargner le petit Luke endormi, brisant enfin son cycle de haine. Obi-Wan salue chaleureusement Leia sur Alderaan, obtient la permission d'Owen de rencontrer Luke (« Bonjour à toi ») et aperçoit enfin dans le désert la présence spirituelle apaisée de Qui-Gon Jinn.",
+        details: [
+          "La guérison psychologique progressive d'Obi-Wan, qui passe de la détresse paralysante à la paix intérieure en acceptant que le basculement d'Anakin relève de sa propre volonté.",
+          "La phrase glaciale de Dark Vador à demi-masque fendu, qui libère Obi-Wan de son sentiment de culpabilité.",
+          "Le renoncement moral de Reva face à l'innocence de Luke.",
+          "L'apparition finale de Qui-Gon Jinn dans le désert."
+        ]
+      },
+      {
+        id: 55,
+        label: "Tales of the Empire — Ép. 6",
+        type: "Anthologie",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Des années après son départ de l'Inquisitorius, Barriss Offee mène une vie paisible de guérisseuse et protège discrètement des familles persécutées dans un réseau de grottes. La Quatrième Sœur (Lyn) parvient à la retrouver pour s'emparer d'un nourrisson sensible à la Force caché par ses parents. Barriss refuse de se battre et tente simplement de ramener la paix dans l'esprit tourmenté de Lyn. Furieuse, Lyn déclenche son sabre laser et provoque un affrontement désordonné qui finit par empaler accidentellement Barriss. Effondrée par cet acte qu'elle n'a pas voulu, Lyn se rend compte de l'abîme de haine où elle s'est enfermée, abandonne sa quête de chasseuse impériale et choisit de protéger et de sauver la vie de l'enfant avec les parents.",
+        details: [
+          "La réconciliation morale silencieuse entre deux anciennes alliées de l'Inquisitorius.",
+          "Le contraste frappant entre Barriss, apaisée par l'empathie, et Lyn qui brise enfin son enfermement dans la cruauté à la suite d'un choc tragique."
+        ]
+      },
+      {
+        id: 56,
+        label: "Tales of the Empire — Ép. 2",
+        type: "Anthologie",
+        era: "Empire",
+        alreadySeen: false,
+        pitch: "Nommée magistrate industrielle sur la planète forestière Corvus (ville de Calodan), Morgan Elsbeth exploite implacablement les ressources et soumet les habitants afin de concevoir un chasseur expérimental ultra-perfectionné (un prototype de chasseur bouclier TIE Defender) destiné à séduire l'État-major impérial. Les responsables militaires classiques méprisent son projet comme trop coûteux et arrogant, mais l'amiral Gilad Pellaeon organise une rencontre avec le grand amiral Thrawn. Thrawn observe la lucidité froide et la vision stratégique de Morgan, la met brièvement à l'épreuve et décide de la recruter directement pour financer et produire sa flotte, scellant un partenariat d'intérêts implacable au service de l'Empire.",
+        details: [
+          "L'entrée directe de Morgan Elsbeth dans l'entourage stratégique du grand amiral Thrawn et de son subordonné Gilad Pellaeon.",
+          "La cruauté industrielle exercée sur les forêts et la population locale de Corvus pour bâtir la puissance militaire impériale."
+        ]
+      },
+
+      // --- Ère 3 : Rébellion & Trilogie originale (57 à 74) ---
+      {
+        id: 57,
+        label: "Andor — Saison 1",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Cinq ans avant le grand soulèvement, Cassian Andor est un récupérateur cynique et endetté vivant sur la planète ouvrière de Ferrix (aux côtés de sa mère adoptive Maarva, de son ami Brasso, du droïde fidèle B2EMO et de son ex-compagne Bix Caleen). Une altercation mortelle avec deux agents de sécurité corporative déclenche une enquête obstinée menée par le zélé inspecteur Syril Karn ; le raid maladroit de Karn sur Ferrix vire au désastre, permettant à l'énigmatique antiquaire et chef de réseau clandestin Luthen Rael d'exfiltrer Cassian. Luthen engage Cassian comme mercenaire pour un braquage d'une audace folle sur Aldhani : aux côtés d'un commando idéaliste (Vel Sartha, Cinta Kaz, le jeune auteur du manifeste Karis Nemik et le cynique Skeen), ils s'emparent de toute la paie impériale d'un secteur entier à la faveur d'un phénomène astronomique lumineux. Après la mort tragique de Nemik et la trahison intéressée de Skeen (abattu par Cassian), Cassian disparaît avec sa part — mais est aussitôt arrêté arbitrairement sur la station balnéaire de Niamos sous la nouvelle loi impériale répressive et condamné à six ans de travaux forcés. Dans la prison industrielle blanche de Narkina 5, il découvre que l'Empire ment aux détenus : personne ne sort jamais vivant d'une aile entière. Avec le contremaître Kino Loy (qui avoue ne pas savoir nager), Cassian mène une évasion massive glaçante et libératrice (« Une seule sortie ! »). En parallèle, sur Coruscant, la sénatrice Mon Mothma finance secrètement la rébellion sous l'œil méfiant de l'ISB (où l'officier méthodique Dedra Meero traque le chef inconnu « Axis »), tandis que Luthen Rael révèle à son agent double Lonni Jung son sacrifice intérieur total (« Je brûle ma vie pour un lever de soleil que je ne verrai jamais »). À la mort naturelle de Maarva sur Ferrix, son discours holographique posthume enflamme la foule en colère : une émeute populaire éclate contre la garnison impériale, permettant à Cassian de secourir Bix torturée et de se livrer entièrement à Luthen (« Tue-moi... ou recrute-moi »).",
+        details: [
+          "La densité politique et réaliste de la naissance d'une rébellion : des citoyens ordinaires, des rouages bureaucratiques impériaux froids (l'ISB) et le prix moral exorbitant assumé par Luthen et Mon Mothma.",
+          "Le manifeste lucide écrit par Karis Nemik.",
+          "La tragédie sobre de Kino Loy, qui lance la révolte en sachant qu'il ne pourra pas s'échapper à la nage.",
+          "La dignité des funérailles musicales de Ferrix et du discours de Maarva."
+        ]
+      },
+      {
+        id: 58,
+        label: "Star Wars Rebels — Court-métrage : La Machine dans le Ghost",
+        type: "Court-métrage",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Au cours d'une livraison sous haute tension à bord du vaisseau rebelle le Ghost, le pilote Hera Syndulla, le Jedi en exil Kanan Jarrus et le guerrier lasat Zeb Orrelios se disputent sous la menace de chasseurs TIE impériaux. Pendant que tout le monde crie dans le cockpit, l'irascible droïde astromécano Chopper répare froidement les systèmes de défense et pulvérise le chasseur ennemi sans chercher de remerciements, rappelant de façon comique que chacun reste indispensable dans l'équipe.",
+        details: [
+          "Le caractère grognon mais redoutablement efficace de Chopper et la complicité familiale un peu électrique de l'équipage du Ghost."
+        ]
+      },
+      {
+        id: 59,
+        label: "Star Wars Rebels — Court-métrage : Attaque Artistique",
+        type: "Court-métrage",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "La jeune artiste mandalorienne Sabine Wren s'infiltre seule dans une base impériale sur Lothal pour peindre un tag rebelle éclatant sur un chasseur TIE flambant neuf. Lorsque les stormtroopers accourent pour l'arrêter, elle profite du désordre pour déclencher une bombe à peinture explosive qui macule et neutralise tout l'escadron avant de s'éclipser avec grâce sur un toit.",
+        details: [
+          "Le style visuel flamboyant et provocateur de Sabine Wren, qui mêle art urbain engagé et sabotage tactique contre la monotonie grise de l'Empire."
+        ]
+      },
+      {
+        id: 60,
+        label: "Star Wars Rebels — Court-métrage : Confusion",
+        type: "Court-métrage",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Chargé de rapporter un fruit rare (un meiloorun) pour l'équipage, le massif Zeb Orrelios croise des stormtroopers brutaux qui rackettent un marchand civil inoffensif sur le marché de Lothal. Bien qu'il grogne contre les ordres reçus, Zeb intervient violemment pour secourir le vendeur, démonte l'escouade impériale à mains nues et s'éclipse tranquillement avec la récompense.",
+        details: [
+          "Le contraste tendre entre l'apparence féroce et bourrue de Zeb et son sens inné de la justice face aux abus quotidiens contre les civils."
+        ]
+      },
+      {
+        id: 61,
+        label: "Star Wars Rebels — Court-métrage : Propriété d'Ezra Bridger",
+        type: "Court-métrage",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Sur la planète Lothal occupée, un jeune voleur orphelin débrouillard nommé Ezra Bridger s'amuse à piller un chasseur TIE impérial écrasé dans les plaines dorées pour revendre ses pièces au marché noir. Pris dans la fusillade et témoin de la brutalité d'un officier impérial contre un simple pilote capturé, Ezra se surprend à aider un inconnu au lieu de se contenter de fuir avec son butin.",
+        details: [
+          "Le portrait d'Ezra Bridger : un adolescent sarcastique et solitaire qui survit pour lui-même avant que l'oppression impériale ne réveille sa conscience."
+        ]
+      },
+      {
+        id: 62,
+        label: "Star Wars Rebels — Saison 1",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "En interceptant la même cargaison d'armes destinée à des prisonniers wookiees, Ezra croise l'équipage du Ghost (Hera, Kanan, Sabine, Zeb et Chopper). Après le sauvetage des Wookiees sur Kessel, Kanan Jarrus révèle son sabre laser secret au vu et au su des troupes impériales, accepte de prendre Ezra comme apprenti Padawan malgré son propre sentiment d'indignité (il était lui-même encore Padawan lors de l'Ordre 66) et réintègre l'orphelin au sein de la famille rebelle. Sur Lothal, ils sabotent la production minière, perturbent la propagande de l'Empire, et attirent l'attention de l'officier de l'ISB Kallus ainsi que du redoutable Grand Inquisiteur. Ezra passe son épreuve intérieure dans le temple Jedi secret de Lothal et obtient son premier cristal kyber bleu (construisant un sabre hybride muni d'un blaster intégré). L'équipage découvre le contact secret « Fulcrum » qui leur fournit des renseignements précieux. À la suite de la capture et de la torture de Kanan par le Grand Inquisiteur, toute l'équipe monte une opération risquée en orbite de Mustafar : Kanan affronte seul le Grand Inquisiteur dans la salle des réacteurs, trouve enfin la sérénité en acceptant sa propre peur, brise le sabre rouge de son adversaire — le Grand Inquisiteur préfère lâcher prise dans les flammes plutôt que d'affronter la colère de son maître. L'équipe est évacuée par une petite flotte alliée et découvre l'identité de Fulcrum : Ahsoka Tano. Sur Lothal, Dark Vador arrive en personne prendre la suite des opérations.",
+        details: [
+          "La reconstruction progressive d'une vraie famille choisie autour d'Ezra (Hera la figure maternelle pilote, Kanan le mentor qui apprend autant que son élève).",
+          "Les doutes sincères de Kanan Jarrus, forcé d'enseigner alors que sa propre formation n'a jamais été terminée.",
+          "La révélation d'Ahsoka Tano dans son rôle clandestin d'agent de renseignement « Fulcrum ».",
+          "Les derniers mots glaçants du Grand Inquisiteur avant de tomber dans le réacteur (« Il existe des choses bien plus effrayantes que la mort »)."
+        ]
+      },
+      {
+        id: 63,
+        label: "Andor — Saison 2, Ép. 1 à 3",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Un an après la révolte de Ferrix (4 av. BY), Cassian Andor mène une mission audacieuse en infiltrant une usine Sienar Fleet Systems pour dérober un chasseur expérimental TIE Avenger. En livrant l'appareil au point de rendez-vous sur la jungle humide de Yavin 4, il se retrouve pris en otage au milieu d'une faction rebelle désorganisée et paranoïaque (les restes de la brigade de Maya Pei), incapable de s'entendre et prête à s'entre-tuer par manque de discipline. Pendant ce temps, sur Chandrila, Mon Mothma organise le mariage traditionnel somptueux de sa fille Leida avec le fils du financier Davo Sculdun ; dans l'ombre de la fête étouffante, son ami Tay Kolma sous-entend qu'il souhaite une forte contrepartie pour garder le silence sur les comptes rebelles, poussant Luthen Rael à prendre une décision impitoyable confiée à Cinta. Sur la planète agricole Mina-Rau, Bix, Brasso, Wilmon et B2EMO vivent cachés sous de fausses identités jusqu'à une inspection impériale inattendue qui tourne au drame : un officier tente d'abuser de Bix et la fusillade éclate. Brasso est abattu mortellement en couvrant la fuite de ses amis juste avant que Cassian ne surgisse à bord du TIE Avenger pour les extraire.",
+        details: [
+          "L'écart cruel entre les beaux idéaux révolutionnaires et la réalité désorganisée des factions isolées (les survivants sur Yavin 4 se disputent des rations jusqu'au ridicule).",
+          "La pression insoutenable supportée par Mon Mothma lors du mariage de sa propre fille, dansant frénétiquement pour masquer sa détresse.",
+          "La perte tragique et brutale de Brasso sur Mina-Rau, qui brise le dernier foyer paisible d'après-Ferrix."
+        ]
+      },
+      {
+        id: 64,
+        label: "Star Wars Rebels — Saison 2",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Intégré au sein du réseau rebelle plus vaste (l'Escadron Phoenix), l'équipage du Ghost affronte immédiatement Dark Vador sur Lothal : Kanan et Ezra mesurent le gouffre vertigineux de puissance qui les sépare du seigneur Sith et doivent fuir la planète. Envoyés par Ahsoka recruter un allié vétéran sur le monde désertique de Seelos, ils rencontrent les anciens clones Rex, Wolffe et Gregor ; après une méfiance initiale de Kanan marquée par l'Ordre 66, Rex rejoint activement la rébellion. Deux nouveaux Inquisiteurs (le Cinquième Frère et la Septième Sœur) traquent les Jedi tandis que Sabine Wren affronte son passé mandalorien et l'honneur de sa maison face aux Protecteurs de Concord Dawn. Sur une lune glacée de Géonosis, Zeb et l'agent impérial Kallus sont forcés de coopérer pour survivre au froid et à des créatures locales, faisant naître une première fissure morale dans la loyauté de Kallus envers l'Empire. L'escadron découvre la planète ancestrale des Lasats (Lira San) et reçoit une vision qui mène Kanan, Ezra et Ahsoka jusque sur la planète antique de Malachor. Au pied d'un temple Sith colossal, Ezra rencontre un vieil ermite affaibli qui s'avère être Maul. Maul manipule habilement Ezra pour activer l'arme Sith, combat d'abord les Inquisiteurs aux côtés des Jedi avant de les trahir brutalement : d'un coup de sabre rapide, Maul tranche les yeux de Kanan et le rend aveugle. Kanan se bat aussitôt en ressentant la Force, repousse Maul dans le vide, tandis qu'Ahsoka affronte seule Dark Vador pour sauver ses amis. Durant le duel acharné, Ahsoka fend le casque de Vador, reconnaît le visage et la voix brisée d'Anakin Skywalker et jure de ne plus l'abandonner (« Je ne te laisserai plus, pas cette fois »). Vador répond froidement : « Alors tu mourras ». Le temple s'effondre dans une explosion immense ; Ezra est emporté sain et sauf avec un Kanan aveugle et un holocron Sith obscur qu'il a pris par curiosité.",
+        details: [
+          "La réconciliation émouvante entre Kanan (survivant de l'Ordre 66) et le capitaine Rex.",
+          "L'humanisation nuancée de l'agent Kallus sur la lune glacée face à Zeb.",
+          "La cécité définitive de Kanan et le face-à-face déchirant entre Ahsoka et ce qu'il reste d'Anakin derrière le masque fendu.",
+          "La curiosité troublante d'Ezra lorsqu'il active discrètement l'holocron Sith à la fin."
+        ]
+      },
+      {
+        id: 65,
+        label: "Andor — Saison 2, Ép. 4 à 6",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "En 3 av. BY, l'attention se concentre sur Ghorman, planète prospère réputée pour sa soie de luxe, où l'Empire prépare une manipulation politique à grande échelle dirigée par Dedra Meero. Syril Karn travaille sur place sous couverture en jouant le fonctionnaire mécontent afin d'infiltrer le Front Ghorman naissant et de transmettre leurs failles à l'ISB. Luthen Rael envoie Cassian évaluer cette résistance locale : Cassian estime qu'ils sont trop amateurs et inexpérimentés, ce qui provoque une dispute amère avec Luthen. Luthen dépêche alors Vel Sartha et Cinta Kaz pour coordonner le vol d'un convoi impérial ; l'opération dérape à cause d'une imprudence civile et Cinta est abattue mortellement, laissant Vel brisée. Sur Coruscant, Bix lutte contre les cauchemars causés par les tortures sonores subies autrefois ; avec Cassian, elle infiltre le complexe du docteur Gorst et neutralise définitivement son bourreau en faisant exploser son laboratoire. Au même moment, lors d'une réception fastueuse donnée par Davo Sculdun, Kleya réalise une opération chirurgicale pour récupérer et détruire un micro d'écoute caché dans un objet ancien avant que l'ISB ne découvre la piste de Luthen.",
+        details: [
+          "La mécanique froide de la propagande impériale sur Ghorman, destinée à radicaliser volontairement des civils paisibles.",
+          "Le tragique gâchis de la mort de Cinta Kaz lors d'une mission mal disciplinée.",
+          "La collaboration silencieuse, précise et tendue entre Luthen et Kleya lors du cocktail de Sculdun."
+        ]
+      },
+      {
+        id: 66,
+        label: "Star Wars Rebels — Saison 3, Ép. 1 à 17",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Six mois après Malachor, Kanan porte un masque sur ses yeux aveugles et s'appuie sur sa connexion plus profonde avec la Force (enseignée brièvement par le mystérieux être millénaire nommé Bendu sur Atollon). Ezra, plus âgé, plus impétueux et muni d'un nouveau sabre vert, recourt dangereusement à l'holocron Sith avant que Kanan ne lui rappelle ses responsabilités. Côté impérial, la gouverneure Pryce fait appel au redoutable grand amiral Thrawn : stratège calme, cultivé et passionné d'art, Thrawn n'écrasera pas aveuglément les rebelles mais étudie patiemment leur psychologie et leurs victoires pour mieux comprendre l'ensemble de leur réseau. Maul capture l'équipage du Ghost et force Ezra et Kanan à fusionner les holocrons Sith et Jedi pour obtenir une vision commune : Maul comprend que celui qu'il traque depuis toujours (« Il est en vie ») respire encore quelque part sur une planète aux soleils jumeaux, tandis qu'Ezra entrevoit la clé de la chute des Sith. Sur Mandalore, Sabine récupère le légendaire Sabre noir (trouvé dans le repaire de Maul sur Dathomir), affronte ses propres blocages familiaux et son passé d'inventrice impériale honteuse sous la conduite rigoureuse de Kanan, bat Gar Saxon en duel loyal et choisit de rester aider les siens à unir les clans mandaloriens. Enfin, une révélation décisive secoue la base : le mystérieux nouvel agent double « Fulcrum » qui fournit des renseignements vitaux aux rebelles depuis l'intérieur même de l'Empire n'est autre que l'agent Kallus lui-même, profondément dégoûté par les méthodes impériales.",
+        details: [
+          "Le grand amiral Thrawn, antagoniste intellectuel fascinant qui respecte et analyse les cultures ennemies à travers leur art.",
+          "Le parcours intérieur de Sabine Wren lorsqu'elle apprend à porter le Sabre noir et confesse sa culpabilité d'avoir conçu une arme impériale dirigée contre son propre peuple.",
+          "L'évolution complète de Kallus, passé d'officier impérial dur à informateur silencieux courageux."
+        ]
+      },
+      {
+        id: 67,
+        label: "Andor — Saison 2, Ép. 7 à 9",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "En 2 av. BY, le piège impérial se referme dans le sang sur Ghorman (Ép. 8) : une manifestation sur la place publique dégénère en massacre orchestré grâce à des tirs provocateurs dissimulés. Syril Karn découvre avec horreur que la mission à laquelle il a cru aveuglément n'était qu'une opération cynique d'extermination planifiée par Dedra Meero et l'Empire ; effondré et furieux, il croise Cassian dans la cohue, engage une lutte désespérée corps à corps et est abattu d'un tir d'un résistant ghorman sous le choc. Le lendemain, au cœur du Sénat galactique (Ép. 9), la sénatrice Mon Mothma monte à la tribune et prononce un discours historique brûlant : elle dénonce publiquement le génocide de Ghorman et accuse nommément l'empereur Palpatine de mensonge et de tyrannie. Les forces de sécurité s'élancent pour l'arrêter immédiatement ; Cassian Andor déjoue la traque dans les couloirs du Sénat et exfiltre Mon Mothma hors de Coruscant dans une fuite sous haute tension qui marque sa rupture définitive avec le système impérial.",
+        details: [
+          "La séquence suffocante de la place de Ghorman, montrant concrètement comment un régime fabrique un prétexte pour écraser une planète pacifique.",
+          "La fin amère de Syril Karn, qui découvre trop tard la vérité sur l'ordre impérial qu'il vénérait.",
+          "La bravoure civile de Mon Mothma devant le Sénat entier, tournant politique irréversible de la rébellion ouverte."
+        ]
+      },
+      {
+        id: 68,
+        label: "Star Wars Rebels — Saison 3, Ép. 18 à 22",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "Attiré par une vision orchestrée par Maul jusque dans le désert brûlant de Tatooine, Ezra comprend que Maul se sert de lui pour localiser le vieil Obi-Wan Kenobi. Obi-Wan accueille Ezra autour du feu, apaise ses doutes et lui demande de repartir accomplir son propre rôle ailleurs. Maul arrive enfin dans la nuit : le face-à-face final oppose les deux rivaux vieillis. En observant la posture d'Obi-Wan (qui passe volontairement de sa garde habituelle à la posture utilisée jadis par Qui-Gon Jinn), Maul tente la même feinte qu'autrefois sur Naboo — Obi-Wan l'anticipe et le tranche net en trois mouvements. Mourant dans les bras d'Obi-Wan, Maul apprend que le vieil homme protège l'Élu et s'éteint apaisé en murmurant « Il nous vengera ». En parallèle, Thrawn démasque froidement la trahison de Kallus grâce à un détail pictural et cartographique, localise enfin la base rebelle d'Atollon et déclenche une attaque spatiale écrasante. Le blocus est presque total : le commandant Jun Sato se sacrifie en précipitant son croiseur contre un Interdictor pour permettre à Ezra d'aller chercher des renforts mandaloriens. Au sol, Bendu déchaîne une tempête mystique qui frappe impériaux et rebelles sans distinction avant d'être abattu par Thrawn (Bendu rit encore en prophétisant la défaite de Thrawn entouré de mille bras). L'escadron Phoenix parvient in extremis à briser le blocus, secourt Kallus et fuit vers Yavin 4.",
+        details: [
+          "La perfection silencieuse du duel de trois secondes entre Obi-Wan et Maul sur Tatooine : clin d'œil pur à la mort de Qui-Gon, suivi d'une compassion émouvante d'Obi-Wan qui ferme les yeux de son pire ennemi.",
+          "Le génie glacial de Thrawn qui décode Kallus sans violence inutile.",
+          "Le sacrifice noble du commandant Sato permettant à la cellule rebelle d'échapper à l'anéantissement complet."
+        ]
+      },
+      {
+        id: 69,
+        label: "Star Wars Rebels — Saison 4 (sans épilogue final)",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "L'escadron soutient d'abord Sabine sur Mandalore : elle détruit l'arme impériale « la Duchesse » qu'elle avait créée, unit les clans mandaloriens et choisit de remettre le Sabre noir à Bo-Katan Kryze pour mener le peuple libre. De retour ensuite sur Lothal désormais sous verrou impérial absolu (où Thrawn supervise la production de chasseurs d'élite TIE Defender), l'équipage s'associe aux rebelles locaux menés par Ryder Azadi. Lors de l'assaut visant à libérer Hera prisonnière au dépôt de carburant, le gouverneur Pryce ordonne de tirer sur les cuves de carburant géantes : Kanan Jarrus retient seul l'explosion gigantesque grâce à la Force pour sauver Hera, Ezra et Sabine, retrouve brièvement la vue dans un dernier regard d'amour adressé à Hera, et périt dans les flammes. Dévasté, l'équipage surmonte son deuil et infiltre le temple Jedi de Lothal avant que l'Empire ne le détruise : Ezra découvre un portail mystique vers « le Monde entre les mondes », un carrefour hors du temps où résonnent les voix de la galaxie. Il tend la main à travers un portail pour arracher Ahsoka au duel de Malachor (lui sauvant la vie), refuse la tentation cruelle de Sidious qui lui propose de changer le passé pour sauver Kanan et scelle définitivement le temple. Finalement, Ezra rallie ses amis (Hera, Sabine, Zeb, Kallus, Hondo, Melch, Ryder, les loups de Lothal) pour la bataille décisive de libération de Lothal. Ils capturent Pryce et activent le bouclier du dôme impérial avant d'affronter la flotte de Thrawn. Sur le pont du Chimaera, Ezra résiste à une offre trompeuse de Palpatine, appelle un banc gigantesque de purrgils (baleines spatiales voyageant en hyperespace) grâce à la Force : les tentacules des créatures saisissent le vaisseau amiral de Thrawn et entraînent Ezra et Thrawn ensemble dans les profondeurs inconnues de l'hyperespace. Lothal est libre. (STOP : ne pas lire/regarder les dernières minutes d'épilogue situées plusieurs années plus tard.)",
+        details: [
+          "La dignité bouleversante du sacrifice de Kanan Jarrus au dépôt de carburant.",
+          "La leçon d'acceptation du deuil apprise par Ezra dans le Monde entre les mondes.",
+          "La ruse d'Ezra face à Thrawn : le grand stratège sait anticiper les flottes et la psychologie humaine, mais échoue face à la nature sauvage et mystique des purrgils liés à la Force."
+        ]
+      },
+      {
+        id: 70,
+        label: "Andor — Saison 2, Ép. 10 à 12",
+        type: "Série",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: false,
+        pitch: "En 1 av. BY, un épisode poignant revient sur la rencontre fondatrice entre un ancien soldat impérial dégoûté (Luthen Rael) et une jeune orpheline déterminée qu'il recueille et forme (Kleya Marki). Dans le présent, la taupe infiltrée à l'ISB Lonni Jung découvre la vérité terrifiante sur une construction secrète impériale massive capable d'anéantir des mondes (l'Étoile de la Mort) et la livre en urgence à Luthen avant d'être démasqué et éliminé. Traqué par Dedra Meero jusque dans sa galerie d'antiquités sur Coruscant, Luthen détruit calmement ses transmissions et s'inflige une blessure fatale pour ne jamais parler sous torture. Kleya s'infiltre courageusement dans l'hôpital lourdement gardé, coupe le maintien en vie de Luthen par amour et fidélité, puis active un vieux signal radio d'urgence. Malgré les doutes de la direction rebelle de Yavin 4 qui se méfie encore des méthodes dures de Luthen, Cassian, Melshi et leur droïde reprogrammé K-2SO s'infiltrent sur Coruscant sous le feu de l'ISB, extraient Kleya et ramènent enfin l'information capitale jusqu'à Yavin 4. Alors que l'état-major débat de la véracité du projet, Cassian prend son envol vers l'anneau de Kafrene pour rencontrer l'informateur Tivik.",
+        details: [
+          "La boucle émotionnelle et tragique de Luthen Rael et de Kleya, architectes silencieux de la rébellion.",
+          "La découverte de l'arme absolue grâce au courage ultime de Lonni Jung.",
+          "Le départ immédiat de Cassian vers l'anneau de Kafrene."
+        ]
+      },
+      {
+        id: 71,
+        label: "Film — Rogue One: A Star Wars Story",
+        type: "Film",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: true,
+        pitch: "Sur l'anneau de Kafrene, Cassian Andor élimine son informateur paniqué pour ne pas être capturé après avoir appris qu'un pilote impérial déserteur (Bodhi Rook) possède un message crucial de l'ingénieur Galen Erso. La Rébellion tire Jyn Erso, fille de Galen, d'un camp de travail pour remonter jusqu'au leader extrémiste Saw Gerrera sur Jedha. Là, l'équipe (rejointe par le moine aveugle Chirrut Îmwe et le guerrier Baze Malbus) visionne l'hologramme de Galen : contraint de concevoir l'Étoile de la Mort, il y a délibérément dissimulé une faille fatale dans le réacteur principal dont les plans reposent dans les archives de Scarif. L'Étoile de la Mort détruit la cité sainte de Jedha à faible puissance ; Saw choisit de mourir dans la poussière. Sur la planète pluvieuse Eadu, Cassian reçoit l'ordre discret d'assassiner Galen mais renonce au dernier instant ; un raid rebelle blesse mortellement Galen qui expire dans les bras de sa fille. Le Conseil rebelle refuse l'assaut sur Scarif par crainte et défaitisme ; Jyn, Cassian, K-2SO, Chirrut, Baze, Bodhi et des volontaires rebelles désobéissent, prennent l'indicatif « Rogue One » et s'infiltrent sur la plage tropicale fortifiée de Scarif. Tandis que la flotte rebelle (amiral Raddus) fonce les couvrir en orbite, l'équipe se sacrifie homme après homme pour ouvrir le bouclier et transmettre les plans. L'Étoile de la Mort apparaît en orbite et pulvérise la base : Cassian et Jyn s'étreignent apaisés face à l'onde de lumière sur la plage. Dark Vador prend d'assaut le vaisseau amiral Profundity dans un couloir plongé dans le noir : au prix d'une dizaine de soldats massacrés, la disquette est passée de main en main jusqu'à la corvette Tantive IV, où la princesse Leia la reçoit en murmurant « Espoir ».",
+        details: [
+          "L'engagement désespéré de gens ordinaires qui ne survivent pas à leur victoire (« Les rébellions sont bâties sur l'espoir »).",
+          "La continuité exacte de l'arc de Cassian (depuis Ferrix jusqu'à sa compassion finale sur la plage de Scarif).",
+          "La séquence glaçante du couloir qui montre l'effroi brut inspiré par Dark Vador aux simples soldats rebelles."
+        ]
+      },
+      {
+        id: 72,
+        label: "Film — Épisode IV : Un nouvel espoir",
+        type: "Film",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: true,
+        pitch: "Dark Vador capture le Tantive IV ; la princesse Leia cache les plans de l'Étoile de la Mort dans R2-D2 avec un message destiné au général Obi-Wan Kenobi. R2 et C-3PO échouent sur Tatooine, sont vendus par des Jawas à la ferme d'Owen Lars et achetés par le jeune rêveur Luke Skywalker. En nettoyant R2, Luke découvre le fragment du message de Leia ; les droïdes fuient retrouver le vieil ermite « Ben » Kenobi. Ben révèle à Luke une part de son passé de Jedi, lui remet le sabre laser bleu de son père et découvre avec Luke le massacre de la ferme Lars par les stormtroopers. À la cantina de Mos Eisley, ils recrutent le contrebandier cynique Han Solo et Chewbacca à bord du Faucon Millenium. En arrivant aux coordonnées d'Alderaan, ils découvrent uniquement un champ d'astéroïdes (Tarkin vient de détruire la planète entière sous les yeux de Leia) et sont happés par le rayon tracteur de l'Étoile de la Mort. Ils libèrent Leia des cellules, puis Ben Kenobi désactive le rayon tracteur et engage son dernier duel face à Dark Vador : il baisse délibérément sa garde, sourit sereinement et s'évanouit dans la Force au moment du coup (« Si tu me frappes, je deviendrai plus puissant que tu ne peux l'imaginer »). Parvenus sur la base rebelle de Yavin 4 (traceur impérial oblige), les rebelles lancent un assaut désespéré en chasseurs X-wing et Y-wing dans la tranchée équatoriale pour atteindre la bouche d'aération de deux mètres. Han Solo revient in extremis écarter Vador des trousses de Luke ; guidé par la voix apaisée de Ben, Luke coupe son ordinateur de tir, se fie à la Force et détruit l'Étoile de la Mort juste avant qu'elle ne fasse feu sur Yavin.",
+        details: [
+          "La réunion enfin accomplie du trio Luke/Leia/Han autour de l'héritage spirituel d'Obi-Wan.",
+          "La disparition paisible du corps d'Obi-Wan Kenobi sous le coup de Vador.",
+          "Le retour décisif d'un Han Solo qui dépasse son cynisme intéressé pour aider ses nouveaux amis."
+        ]
+      },
+      {
+        id: 73,
+        label: "Film — Épisode V : L'Empire contre-attaque",
+        type: "Film",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: true,
+        pitch: "Trois ans après Yavin, l'Empire traque sans pitié la Rébellion jusqu'à la base cachée sur le monde glacé de Hoth. Une sonde impériale déclenche l'attaque massive des quadripodes AT-AT menés par Dark Vador. Les rebelles évacuent dans le chaos ; Luke survit à un blizzard en suivant une apparition d'Obi-Wan qui lui enjoint de partir sur Dagobah rencontrer le Maître Jedi Yoda. Pendant que Han, Leia, Chewbacca et C-3PO fuient à travers un champ d'astéroïdes (et que Han et Leia admettent enfin leur attirance mutuelle) vers la Cité des Nuages sur Bespin dirigée par le vieil ami de Han, Lando Calrissian, Luke suit sur Dagobah un apprentissage exigeant et humiliant auprès d'un petit maître vert espiègle et lucide qui lui enseigne la patience et la nature immatérielle de la Force. Pris au piège par une vision montrant la souffrance de ses amis, Luke interrompt sa formation contre l'avis de Yoda et d'Obi-Wan. Sur Bespin, Lando a été contraint de livrer le groupe à Vador : Han est figé dans la carbonite comme test mortel et remis au chasseur de primes Boba Fett pour être livré à Jabba. Lando se retourne alors contre les stormtroopers pour libérer Leia, Chewie et C-3PO. Luke tombe dans l'embuscade de Vador : au terme d'un duel impitoyable dans les passerelles aériennes, Vador tranche la main droite de Luke, le repousse au bord du gouffre et lui révèle la vérité déchirante : « Non. Je suis ton père. » Refusant de se joindre à lui, Luke se laisse tomber dans le vide du conduit, est aspiré par une antenne extérieure et secouru par Leia (qui l'a ressenti grâce à la Force) à bord du Faucon Millenium.",
+        details: [
+          "La défaite amère et humaine des héros sur tous les plans : Han capturé et gelé, la main et les illusions de Luke brisées.",
+          "L'épreuve cruciale de la grotte de Dagobah où Luke affronte son propre reflet sous le masque de Vador.",
+          "L'évolution de Lando Calrissian qui choisit la loyauté et le risque personnel pour racheter sa trahison forcée.",
+          "L'onde de choc émotionnelle absolue de la révélation sur la passerelle."
+        ]
+      },
+      {
+        id: 74,
+        label: "Film — Épisode VI : Le Retour du Jedi",
+        type: "Film",
+        era: "Rébellion & Trilogie originale",
+        alreadySeen: true,
+        pitch: "Un an plus tard, Luke, Leia (déguisée en chasseur de primes Boushh), Lando, Chewbacca, R2-D2 et C-3PO montent un sauvetage audacieux au palais de Jabba le Hutt sur Tatooine. Devenu un Chevalier Jedi calme et déterminé (avec un nouveau sabre vert), Luke abat le Rancor, est condamné avec Han et Chewie à la fosse du Sarlacc, déclenche la riposte sur la barge : Boba Fett est précipité accidentellement dans le Sarlacc et Leia étrangle Jabba de sa propre chaîne. De retour sur Dagobah, un Yoda mourant confirme que Vador est bien le père de Luke et s'éteint en paix ; l'esprit d'Obi-Wan confirme à son tour que Leia est la sœur jumelle de Luke. Pendant ce temps, l'Alliance rebelle apprend que l'Empereur supervise personnellement la construction d'une seconde Étoile de la Mort en orbite d'Endor. Un commando mené par Han et Leia s'allie aux Ewoks locaux pour détruire le générateur de bouclier forestier, tandis que Lando et l'amiral Ackbar mènent l'attaque spatiale (« C'est un piège ! »). Luke se rend volontairement à Vador pour tenter de le ramener vers la lumière et est mené devant Palpatine dans la salle du trône. Déchiré par la colère lorsqu'il entend Vador menacer Leia, Luke cède brièvement à la rage et tranche la main mécanique de son père — avant de s'arrêter net, d'éteindre et de jeter son sabre laser : « Je suis un Jedi, comme mon père l'était avant moi. » Palpatine le foudroie alors d'éclairs mortels. Ne supportant plus de voir son fils supplicié, Anakin Skywalker brise sa servitude, soulève l'Empereur et le précipite dans le puits du réacteur. Au sol, Han et Leia font sauter le bunker du bouclier ; dans l'espace, Lando et Wedge détruisent le cœur de la station. Juste avant l'explosion, Anakin demande à Luke de retirer son masque pour le regarder de ses propres yeux une dernière fois, reconnaît qu'il avait raison sur lui et meurt racheté. Luke incinère son armure sur un bûcher sur Endor et contemple avec sérénité les esprits apaisés d'Obi-Wan, Yoda et Anakin.",
+        details: [
+          "La maîtrise morale totale de Luke devant Palpatine : il triomphe non en tuant son ennemi mais en jetant volontairement son arme pour refuser la colère.",
+          "La rédemption ultime d'Anakin Skywalker accomplie par pur amour paternel.",
+          "Le travail d'équipe décisif des rebelles ordinaires et des Ewoks au sol comme en orbite.",
+          "La paix finale autour du bûcher funéraire sous les feux d'artifice d'Endor."
+        ]
+      },
+
+      // --- Ère 4 : Nouvelle République (75 à 82) ---
+      {
+        id: 75,
+        label: "Tales of the Empire — Ép. 3",
+        type: "Anthologie",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Des années après la chute de l'Empire, Morgan Elsbeth règne toujours en magistrate autoritaire et crainte sur la ville fortifiée de Calodan, sur la planète Corvus, protégée par des mercenaires et coupée du monde extérieur. La Nouvelle République dépêche son ancienne amie et émissaire Nadura pour lui proposer diplomatiquement de libérer sa population et d'intégrer le gouvernement galactique dans la paix. Morgan rejette brutalement la main tendue, assassine froidement Nadura et son escorte, puis contemple les ruines fumantes en lançant une transmission solitaire, totalement enfermée dans son isolement et sa haine contre le monde entier.",
+        details: [
+          "La dureté implacable de Morgan Elsbeth qui préfère brûler sa propre planète plutôt que de renoncer au contrôle.",
+          "L'impuissance diplomatique des premiers envoyés de la Nouvelle République face aux anciens bastions impériaux isolés."
+        ]
+      },
+      {
+        id: 76,
+        label: "The Mandalorian — Saison 1",
+        type: "Série",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Quelques années après la chute de l'Empire, la galaxie est divisée et la Bordure extérieure échappe souvent à la Nouvelle République. Din Djarin, un chasseur de primes mandalorien solitaire lié au code strict de la tribu des Enfants de la Veille (« Telle est la voie » — il ne retire jamais son casque devant un autre être vivant), accepte un contrat hors-norme auprès d'un mystérieux « Client » impérial sur Nevarro. Avec l'aide du droïde chasseur IG-11 et du fermier ugnaught Kuiil sur Arvala-7, il découvre la cible : un nourrisson de cinquante ans de la même espèce que Yoda, doté d'un pouvoir étrange. Din abat IG-11 pour sauver le bébé, livre d'abord l'enfant en échange d'un stock de beskar (dont l'Armurière lui forge une armure étincelante), mais pris de remords à la pensée des expériences menées par le Dr Pershing, il revient massacrer la garnison et enlève l'enfant. Traqué par la guilde de Greef Karga, Din est sauvé par les Mandaloriens cachés qui sortent de l'ombre. Il erre de planète en planète (protège un village sur Sorgan aux côtés de l'ex-soldate rebelle Cara Dune, arrête Fennec Shand sur Tatooine, participe à un braquage de prison tendu) avant de revenir sur Nevarro négocier avec Greef Karga. Le piège impérial se referme avec l'arrivée implacable de Moff Gideon : Kuiil est tué, IG-11 (reprogrammé en droïde nounou) se sacrifie héroïquement dans la rivière de lave pour sauver l'enfant après avoir retiré le casque de Din pour le soigner (aucun humain ne le voit). L'Armurière nomme l'enfant « trouvé » et confie à Din la quête de retrouver son peuple ou des sorciers nommés Jedi. Gideon survit à son crash et s'extrait des débris de son chasseur TIE en tranchant la coque avec le Sabre noir.",
+        details: [
+          "La transformation intime de Din Djarin, qui brise le code sacré de sa guilde pour assumer la protection paternelle d'un enfant vulnérable.",
+          "La loyauté émouvante de Kuiil (« J'ai parlé ») et la rédemption touchante du droïde assassin IG-11.",
+          "Le choc visuel final : Moff Gideon brandissant le légendaire Sabre noir."
+        ]
+      },
+      {
+        id: 77,
+        label: "The Mandalorian — Saison 2",
+        type: "Série",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Chargé de ramener l'enfant à son peuple, Din Djarin arpente la galaxie à la recherche d'autres Mandaloriens : sur Tatooine, il aide le shérif Cobb Vanth (qui porte l'armure récupérée de Boba Fett) et les Tuskens à abattre un dragon krayt géant ; sur Trask, il croise Bo-Katan Kryze et ses guerriers (qui retirent librement leurs casques, bouleversant la vision rigoriste de Din) et accepte d'attaquer un cargo impérial en échange de la localisation d'une Jedi. Sur Corvus, Din s'allie à Ahsoka Tano pour libérer la ville opprimée de Calodan de l'autorité tyrannique de Morgan Elsbeth. Ahsoka dialogue par la Force avec l'enfant, révèle son vrai nom (Grogu) et son passé caché au Temple Jedi de Coruscant, mais refuse de l'entraîner en sentant sa colère et son profond attachement pour Din ; elle l'envoie déposer Grogu sur la pierre mystique de Tython. Sur Tython, Boba Fett (venu récupérer son armure avec Fennec Shand, sauvée d'une mort certaine sur Tatooine) s'allie à Din pour repousser les troupes de Gideon — mais des Dark Troopers enlèvent Grogu. Avec Cara Dune, Greef, Fennec, Boba, le repenti Migs Mayfeld et Bo-Katan, Din infiltre le croiseur léger de Gideon. Dans un duel décisif, la lance en beskar de Din triomphe du Sabre noir de Gideon — ce qui transmet sans qu'il le veuille la possession légitime de l'arme sacrée à Din, mettant Bo-Katan face à un dilemme brutal. Piégés sur la passerelle par l'escouade de Dark Troopers invincibles, les héros sont sauvés à la dernière seconde par l'arrivée d'un X-wing solitaire : un Jedi capuchonné massacre tous les droïdes noirs à coups de sabre vert avant de retirer sa capuche — Luke Skywalker. Avec des larmes retenues, Din retire volontairement son casque pour offrir un dernier regard humain à Grogu avant que Luke n'emporte l'enfant pour le former.",
+        details: [
+          "La découverte de l'identité de Grogu et du choc entre l'attachement familial de Din et le code traditionnel des Jedi.",
+          "La rencontre entre deux traditions mandaloriennes (l'orthodoxie stricte de Din face à l'approche politique de Bo-Katan).",
+          "L'honneur qui empêche Din de simplement « donner » le Sabre noir à Bo-Katan.",
+          "Les adieux sur la passerelle lorsque Din choisit de montrer son visage à Grogu."
+        ]
+      },
+      {
+        id: 78,
+        label: "Le Livre de Boba Fett",
+        type: "Série",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Des flashbacks racontent comment Boba Fett s'est extrait du ventre du Sarlacc, fut capturé par une tribu de Tuskens avant de gagner leur respect en formant leur défense face au train pyke — puis la perte déchirante du clan massacré par les motards Nikto et son pacte avec Fennec Shand sauvée dans les dunes. Dans le présent sur Tatooine, Boba et Fennec occupent le trône vacant de Jabba à Mos Espa pour régner par le respect plutôt que la peur, mais sont confrontés au trafic d'épice impitoyable du Syndicat des Pykes. Deux chapitres majeurs se concentrent sur Din Djarin : banni par l'Armurière pour avoir avoué avoir retiré son casque, Din se construit un nouveau chasseur N-1 véloce sur Tatooine et visite une forêt verdoyante où Luke entraîne Grogu (avec l'aide d'Ahsoka). Fidèle au code Jedi, Luke pose un choix cornélien à Grogu : la cotte de mailles en beskar façonnée par Din, ou le sabre laser de Maître Yoda. De retour à Mos Espa, les Pykes recrutent Cad Bane qui abat le shérif Cobb Vanth (blessé grièvement) et provoque la guerre urbaine. Dans la bataille finale, Grogu choisit la cotte en beskar et revient retrouver Din avec l'aide de R2-D2 ; Din, Grogu, Fennec, Boba (chevauchant un Rancor), Black Krrsantan et les civils de Freetown repoussent les droïdes géants des Pykes. En duel final, Boba Fett terrasse enfin le redoutable Cad Bane à l'aide de son bâton gaffi tusken, vengeant l'arrogance du chasseur de primes.",
+        details: [
+          "La guérison culturelle et humaine de Boba Fett au contact des Tuskens, qui transforme sa vision du pouvoir.",
+          "Le dilemme déchirant de Grogu posé par Luke : le lien familial face à l'enseignement traditionnel du détachement.",
+          "L'affrontement symbolique final entre Boba Fett (portant le bâton tusken hérité de sa nouvelle vie) et Cad Bane (incarnation froide du passé brutal des chasseurs de primes)."
+        ]
+      },
+      {
+        id: 79,
+        label: "The Mandalorian — Saison 3",
+        type: "Série",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Pour effacer son exclusion de la tribu, Din Djarin et Grogu se rendent sur Mandalore, planète jugée maudite et contaminée depuis la Grande Purge impériale. Piégé dans les ruines souterraines, Din est secouru par Bo-Katan (devenue solitaire et désabusée depuis la perte de sa flotte) ; alors que Din plonge dans les Eaux Vives sacrées sous les mines, il sombre et Bo-Katan plonge le sauver, apercevant de ses propres yeux un Mythosaure vivant endormi dans les abysses. Tous deux sont réintégrés par l'Armurière au sein des Enfants de la Veille, et le clan entier vole au secours de Nevarro assiégé par le pirate Gorian Shard. Sur Coruscant, la sous-intrigue sombre du programme d'amnistie montre l'ex-agent Elia Kane manipuler cruellement le Dr Pershing pour le faire taire. De retour dans le clan, Bo-Katan rassemble les mercenaires exilés mandaloriens (Axe Woves, Koska Reeves) et unit enfin toutes les factions autour de l'Armurière pour reconquérir leur monde natal. En explorant les profondeurs volcaniques, ils tombent dans l'embuscade de Moff Gideon, protégé par une armure en beskar rouge et noir et des clones expérimentaux sensibles à la Force : le guerrier Paz Vizsla se sacrifie héroïquement pour couvrir la fuite du clan. Dans la confrontation finale, Din remet officiellement le Sabre noir à Bo-Katan (après qu'elle l'a sauvé du piège en combat légitime), Grogu protège Din et Bo-Katan avec une bulle de Force contre le feu du croiseur écrasé sur Gideon, et la flotte mandalorienne rallume enfin la Grande Forge de Mandalore. Din adopte officiellement Grogu comme apprenti et fils (« Din Grogu »), accepte des missions indépendantes auprès du pilote Carson Teva de la Nouvelle République et s'installe au calme dans une petite maison de Nevarro.",
+        details: [
+          "La réconciliation historique de toutes les tribus mandaloriennes autour de Bo-Katan et de l'Armurière, mettant fin aux querelles de casque.",
+          "La vision mythique du Mythosaure dans les Eaux Vives qui redonne espoir à Bo-Katan.",
+          "Le sacrifice impressionnant de Paz Vizsla.",
+          "La nouvelle vie posée de Din Djarin et Din Grogu sur Nevarro au service discret de la justice galactique."
+        ]
+      },
+      {
+        id: 80,
+        label: "Film — The Mandalorian and Grogu",
+        type: "Film",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Suite cinématographique directe de la saison 3 de The Mandalorian, située dans l'ère instable de la Nouvelle République. Prémisse officielle connue : Din Djarin et son fils adoptif Din Grogu poursuivent leur parcours face aux vestiges des forces impériales et aux menaces de la Bordure extérieure à grande échelle. (Note d'honnêteté factuelle : ce film étant sorti en mai 2026 sans recherche en ligne activée pour ce tour, aucun rebondissement ni scène précise non vérifiés n'ont été inventés.)",
+        details: [
+          "Première aventure sur grand écran du duo Din Djarin / Grogu, dans le prolongement direct de leur installation sur Nevarro et de leur collaboration indépendante avec la Nouvelle République."
+        ]
+      },
+      {
+        id: 81,
+        label: "Star Wars Rebels — Épilogue final de la Saison 4",
+        type: "Court-métrage",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Plusieurs années après la libération de Lothal et après la chute définitive de l'Empire, Sabine Wren veille calmement sur la tour d'Ezra et contemple avec nostalgie la fresque murale peinte représentant toute la famille du Ghost (Hera, Kanan, Zeb, Chopper, Ezra et elle-même). Une navette élégante se pose à proximité : vêtue de robes blanches sereines, Ahsoka Tano descend et tend silencieusement la main vers Sabine. Comblée par le sourire paisible d'Ahsoka, Sabine embarque pour une nouvelle grande quête : retrouver Ezra Bridger, disparu dans les confins inconnus de la galaxie.",
+        details: [
+          "Le saut temporel net qui sépare la guerre contre l'Empire de l'ère de la Nouvelle République.",
+          "La symbolique visuelle des robes blanches d'Ahsoka et de la fresque familiale conservée intacte sur Lothal."
+        ]
+      },
+      {
+        id: 82,
+        label: "Ahsoka — Saison 1",
+        type: "Série",
+        era: "Nouvelle République",
+        alreadySeen: false,
+        pitch: "Ahsoka Tano récupère une carte stellaire antique cachée sur une ancienne forteresse de Corvus et comprend qu'elle mène vers une autre galaxie où le grand amiral Thrawn pourrait être encore vivant. Malgré l'aide de la générale Hera Syndulla (freinée par les sénateurs incrédules de la Nouvelle République), la carte est volée par deux mercenaires sombres maniant des sabres orange — l'ancien Jedi désabusé Baylan Skoll et son apprentie impétueuse Shin Hati — engagés pour libérer Morgan Elsbeth de son transfert pénitentiaire. Ahsoka demande à Sabine Wren (son ancienne élève avec qui le lien s'est brisé après une rupture douloureuse) de déchiffrer la carte ; Sabine y parvient mais est grièvement blessée par Shin sur Lothal. Le groupe remonte la piste vers le chantier orbital où Morgan assemble un gigantesque anneau hyperdrive (« l'Œil de Sion »). Prête à tout pour retrouver Ezra, Sabine cède la carte à Baylan et part prisonnière avec eux dans l'autre galaxie. Projetée du haut d'une falaise par Baylan lors de son duel, Ahsoka se réveille dans le Monde entre les mondes face à l'esprit d'Anakin Skywalker : au cours d'un duel intense mêlant souvenirs de guerre des Clones et basculement obscur, Ahsoka surmonte sa peur de l'héritage destructeur de son maître, choisit pleinement la vie et retourne dans le présent vêtue de blanc. À l'aide d'un banc de purrgils, Ahsoka rejoint la planète désolée de Peridea, où Sabine vient de retrouver Ezra Bridger au milieu de nomades notis. Sur place, Thrawn (aidé de trois puissantes Grandes Mères Sœurs de la Nuit) prépare son retour immédiat à bord du Chimaera rafistolé. Dans la bataille finale sur la citadelle impériale, Morgan Elsbeth est tuée en duel par Ahsoka ; Ezra s'infiltre furtivement à bord d'une navette impériale tandis que le Chimaera bondit en hyperespace vers la galaxie principale (Ezra arrive sain et sauf au bercail devant Hera et Chopper bouleversés). En revanche, Ahsoka et Sabine restent bloquées sur Peridea en compagnie de Shin et d'un Baylan Skoll contemplatif perché au sommet d'immenses statues taillées à l'effigie des anciens dieux de Mortis.",
+        details: [
+          "La réconciliation cathartique d'Ahsoka avec la mémoire d'Anakin dans le Monde entre les mondes, qui lui permet de dépasser la culpabilité et la rigidité accumulées.",
+          "L'antagoniste nuancé qu'est Baylan Skoll, motivé non par l'Empire mais par une quête mystique ancienne au pied des statues de Mortis.",
+          "Le sacrifice discret et réussi d'Ezra, rentré auprès d'Hera tandis qu'Ahsoka et Sabine acceptent leur exil sur Peridea avec une paix nouvelle."
+        ]
+      },
+
+      // --- Ère 5 : Postlogie (83 à 85) ---
+      {
+        id: 83,
+        label: "Film — Épisode VII : Le Réveil de la Force",
+        type: "Film",
+        era: "Postlogie",
+        alreadySeen: true,
+        pitch: "Trente ans après Endor, Luke Skywalker a disparu sans laisser de traces et le Premier Ordre (vestige fanatique impérial dirigé par le suprême leader Snoke et le chevalier masqué Kylo Ren) menace la Nouvelle République. Sur Jakku, le pilote résistant Poe Dameron confie un fragment de carte menant à Luke au droïde BB-8 avant d'être capturé. Le stormtrooper FN-2187, révulsé par un massacre civil, déserte, libère Poe (qui le baptise Finn) et s'écrase sur Jakku. BB-8 croise la pilleuse d'épaves solitaire Rey, qui attend depuis l'enfance le retour de sa famille. Pour fuir les chasseurs du Premier Ordre, Rey et Finn s'emparent d'une épave poussiéreuse qui se révèle être le Faucon Millenium, rapidement repris par Han Solo et Chewbacca. Sur Takodana, au repaire de Maz Kanata, Rey entend un appel mystique et touche l'ancien sabre bleu d'Anakin/Luke, subissant une vision terrifiante. Capturée par Kylo Ren (qui ôte son masque pour tenter de lire son esprit, mais échoue quand Rey retourne sa propre crainte contre lui), Rey découvre que Kylo n'est autre que Ben Solo, le fils de Han et Leia passé du côté obscur. Pendant ce temps, la gigantesque base planétaire Starkiller détruit tout le système Hosnian (siège de la Nouvelle République). Han, Finn et Chewie infiltrent la base pour sauver Rey et désactiver le bouclier. Sur une passerelle, Han tend la main à son fils en l'appelant « Ben » ; luttant avec lui-même, Ben semble céder avant d'activer son sabre rouge et de transpercer mortellement son propre père dans la poitrine. Dans la forêt enneigée, Kylo blesse grièvement Finn avant que Rey n'attire à elle le sabre bleu par la Force, ne s'ouvre à la sérénité intérieure et ne batte Kylo blessé au moment où la planète se fissure. De retour à la base de la Résistance, la carte est assemblée : Rey pilote le Faucon jusqu'à l'île escarpée d'Ahch-To et tend silencieusement le sabre bleu à Luke Skywalker.",
+        details: [
+          "La fracture tragique de la famille Solo/Organa/Skywalker et l'échec du dialogue paternel sur la passerelle de Starkiller.",
+          "L'éveil intuitif de Rey dans la Force lorsqu'elle ferme les yeux dans la neige.",
+          "Le silence chargé d'émotion au sommet d'Ahch-To lorsque Luke se retourne enfin."
+        ]
+      },
+      {
+        id: 84,
+        label: "Film — Épisode VIII : Les Derniers Jedi",
+        type: "Film",
+        era: "Postlogie",
+        alreadySeen: true,
+        pitch: "La flotte du Premier Ordre traque et assiège les derniers vaisseaux de la Résistance en plein espace grâce à une technologie de pistage hyperspatial inédite. Leia est grièvement blessée et le commandement revient à la vice-amirale Holdo, dont le plan discret suscite l'impatience et la mutinerie de Poe Dameron ; Finn et la mécanicienne Rose Tico partent sur la planète casino Canto Bight recruter un pirate des codes (DJ), qui finit par trahir la Résistance pour sauver sa peau. Sur Ahch-To, Luke Skywalker, hanté par le désastre de son académie Jedi, jette le sabre bleu par-dessus son épaule et refuse d'enseigner avant d'accepter à contrecœur trois leçons désabusées. Rey et Kylo découvrent qu'ils sont reliés à distance par la Force et échangent leurs solitudes respectives ; Luke finit par avouer à Rey le pire moment de sa vie : ayant senti une obscurité terrifiante en dormant auprès de son neveu Ben, il a brièvement allumé son sabre par pur instinct avant de regretter aussitôt — trop tard, Ben avait déjà ouvert les yeux et détruit le temple. Convaincue qu'elle peut ramener Ben vers la lumière, Rey part se livrer dans la salle du trône de Snoke. Snoke révèle avoir fabriqué leur lien mental pour piéger Rey et ordonne à Kylo de l'exécuter ; au lieu de cela, Kylo tue Snoke par surprise avec le sabre posé près de lui, puis combat dos à dos avec Rey contre les gardes prétoriens avant de lui demander de détruire tout l'ancien ordre pour régner ensemble. Rey refuse, déchire le sabre en deux et fuit tandis que Holdo sacrifie son croiseur en sautant en hyperespace à travers le cuirassé de Snoke. Acculés sur la planète saline Crait, les survivants de la Résistance attendent la mort lorsque Luke réapparaît soudain, calme et rajeuni, franchit les lignes pour affronter seul Kylo Ren au sabre devant les canons impériaux. À l'instant du choc final, Kylo traverse un mirage : Luke projetait son image à travers toute la galaxie depuis Ahch-To grâce à un effort titanesque de Force, gagnant le temps exact permettant à Rey (qui dégage les rochers) d'évacuer les derniers résistants. Épuisé mais en paix totale, Luke contemple les deux soleils d'Ahch-To et se fond dans la Force.",
+        details: [
+          "La démythification lucide et humaine de Luke : brisé par une seconde de faiblesse face à son neveu, il retrouve la grandeur ultime de la non-violence sur Crait (il retient toute une armée sans jamais frapper personne).",
+          "L'apparition émouvante de l'esprit de Yoda qui brûle les vieux arbres sacrés en rappelant que « l'échec est le meilleur des professeurs ».",
+          "L'espoir symbolisé par l'enfant balayeur attirant son balai par la Force sous les étoiles."
+        ]
+      },
+      {
+        id: 85,
+        label: "Film — Épisode IX : L'Ascension de Skywalker",
+        type: "Film",
+        era: "Postlogie",
+        alreadySeen: true,
+        pitch: "Un an plus tard, une transmission sinistre révèle que l'empereur Palpatine est revenu d'entre les morts sur le monde caché d'Exegol, au cœur d'une gigantesque flotte de destroyers du Dernier Ordre équipés de canons planétaires. Kylo Ren met la main sur un orienteur Sith menant à Exegol tandis que Rey, Finn, Poe, Chewie, C-3PO et BB-8 partent en quête d'un second orienteur (à travers le désert de Pasaana, la ville de Kijimi et les épaves marines de l'Étoile de la Mort sur Kef Bir). Durant la traque, Rey découvre la vérité glaçante sur ses origines : elle est la petite-fille biologique de Palpatine (ses parents l'ont cachée sur Jakku pour la protéger et ont péri pour refuser de révéler son lieu de refuge). Près de l'océan furieux de Kef Bir, Rey et Kylo s'affrontent en duel acharné ; Leia Organa utilise toute sa dernière réserve de vie dans la Force pour appeler « Ben » à travers la galaxie, distrayant Kylo juste assez longtemps pour que Rey le transperce — avant de s'éteindre paisiblement. Bouleversée par la mort de Leia, Rey soigne Ben grâce à la Force et s'exile sur Ahch-To, où l'esprit de Luke la convainc de ne pas fuir son destin et lui confie le sabre de Leia. Resté seul sur Kef Bir, Ben Solo revit un souvenir bouleversant de son père Han (« Papa... — Je sais »), jette son sabre rouge dans les vagues et retrouve son identité de Ben. La Résistance lance l'assaut désespéré sur Exegol, rapidement ralliée par une flotte immense de civils et de peuples libres rassemblée par Lando Calrissian. Dans la citadelle Sith, Rey et Ben (arrivé la rejoindre dans une symbiose appelée dyade de Force) font face à Palpatine. L'Empereur aspire la force de leur dyade pour retrouver toute sa vigueur, projette Ben dans une crevasse et lance des éclairs gigantesques paralysant toute la flotte rebelle. Épuisée, Rey entend les voix encourageantes de tous les Jedi passés (Obi-Wan, Yoda, Anakin, Ahsoka, Kanan, Luke, Qui-Gon, Mace Windu...), se relève en croisant les sabres de Luke et Leia et renvoie la propre foudre de Palpatine contre lui, le désintégrant définitivement avant de s'effondrer morte. Ben remonte péniblement du gouffre, transfère toute son énergie vitale restante à Rey pour la ramener à la vie, échange avec elle un baiser silencieux et s'éteint en paix en rejoignant la Force. De retour dans le désert familier de Tatooine devant la vieille ferme des Lars, Rey enterre les deux sabres jumeaux de Luke et Leia dans le sable, allume son propre sabre jaune doré et, saluée par les esprits apaisés de Luke et Leia, répond simplement à une passante qu'elle s'appelle « Rey Skywalker ».",
+        details: [
+          "La fin du cycle dynastique : le lien spirituel fort de Leia et le pardon intérieur vécu par Ben Solo à travers le souvenir de son père Han.",
+          "Le chœur vocal émouvant de tous les Jedi passés qui soutiennent Rey sur Exegol.",
+          "La décision symbolique de Rey d'enterrer les sabres hérités dans le sable de Tatooine pour affirmer une filiation de cœur plutôt que de sang."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STYLES PAR ÈRE ET PAR TYPE
+    // =========================================================================
+    const ERA_BADGE = {
+      "Prélogie & Clone Wars": "bg-amber-500/15 text-amber-300 border-amber-400/35",
+      "Empire": "bg-rose-500/15 text-rose-300 border-rose-400/35",
+      "Rébellion & Trilogie originale": "bg-orange-500/15 text-orange-300 border-orange-400/35",
+      "Nouvelle République": "bg-teal-500/15 text-teal-300 border-teal-400/35",
+      "Postlogie": "bg-violet-500/15 text-violet-300 border-violet-400/35"
+    };
+
+    const TYPE_BADGE = {
+      "Film": "bg-amber-400/20 text-amber-200 border-amber-300/40",
+      "Film animé": "bg-sky-400/20 text-sky-200 border-sky-300/40",
+      "Série": "bg-cyan-500/15 text-cyan-200 border-cyan-400/30",
+      "Anthologie": "bg-indigo-500/15 text-indigo-200 border-indigo-400/30",
+      "Court-métrage": "bg-emerald-500/15 text-emerald-200 border-emerald-400/30"
+    };
+
+    const STORAGE_KEY = "sw_marathon_checked_v1";
+
+    // =========================================================================
+    // ÉTAT DE L'APPLICATION
+    // =========================================================================
+    let state = {
+      checked: {},      // { [id]: true }
+      collapsed: {},    // { [id]: true } pour replier une étape déjà cochée
+      statusFilter: "all",
+      eraFilter: "Toutes",
+      search: ""
+    };
+
+    let toastTimer = null;
+    let modalResolve = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.checked));
+      } catch (e) {
+        // Ignore si localStorage est indisponible
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          // Compatibilité si l'ancien format stockait { checked: {...} }
+          state.checked = parsed.checked && typeof parsed.checked === "object" ? parsed.checked : parsed;
+        }
+      } catch (e) {
+        state.checked = {};
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = message;
+      toast.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function openConfirmModal(title, message, confirmLabel = "Confirmer") {
+      return new Promise((resolve) => {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-message").textContent = message;
+        document.getElementById("modal-confirm").textContent = confirmLabel;
+        const overlay = document.getElementById("modal-overlay");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+        modalResolve = resolve;
+      });
+    }
+
+    function closeConfirmModal(result) {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+      if (modalResolve) {
+        modalResolve(result);
+        modalResolve = null;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Recherche strictement sécurisée : uniquement numéro, identifiant/série et ère
+    function getFilteredSteps() {
+      const q = state.search.trim().toLowerCase();
+      return STEPS.filter((step) => {
+        const isChecked = !!state.checked[step.id];
+
+        if (state.statusFilter === "todo" && isChecked) return false;
+        if (state.statusFilter === "done" && !isChecked) return false;
+        if (state.statusFilter === "hideSeenFilms" && step.alreadySeen) return false;
+
+        if (state.eraFilter !== "Toutes" && step.era !== state.eraFilter) return false;
+
+        if (q) {
+          const hay = `${step.id} ${step.label} ${step.era}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderEraStats() {
+      const el = document.getElementById("era-stats");
+      el.innerHTML = ERAS.map((era) => {
+        const items = STEPS.filter((s) => s.era === era);
+        const done = items.filter((s) => state.checked[s.id]).length;
+        const pct = Math.round((done / items.length) * 100);
+        const shortName = era === "Rébellion & Trilogie originale" ? "Rébellion" : era === "Prélogie & Clone Wars" ? "Prélogie & CW" : era;
+        return `
+          <div class="rounded-xl border border-slate-800/85 bg-[#0e1523]/90 p-3">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-300">
+              <span class="truncate">${escapeHtml(shortName)}</span>
+              <span class="text-amber-300">${done}/${items.length}</span>
+            </div>
+            <div class="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-amber-400 transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateProgress() {
+      const doneCount = STEPS.reduce((acc, s) => acc + (state.checked[s.id] ? 1 : 0), 0);
+      const total = STEPS.length;
+      const pct = Math.round((doneCount / total) * 100);
+
+      document.getElementById("progress-count").textContent = doneCount;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+      document.getElementById("progress-pct").textContent = `${pct}%`;
+
+      const nextStep = STEPS.find((s) => !state.checked[s.id]);
+      const nextBtn = document.getElementById("btn-next-step");
+      const banner = document.getElementById("complete-banner");
+
+      if (nextStep) {
+        nextBtn.disabled = false;
+        nextBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        banner.classList.add("hidden");
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.classList.add("opacity-50", "cursor-not-allowed");
+        banner.classList.remove("hidden");
+      }
+
+      const toggleAllBtn = document.getElementById("btn-toggle-all-checked");
+      const checkedIds = STEPS.filter((s) => state.checked[s.id]).map((s) => s.id);
+      const anyOpen = checkedIds.some((id) => !state.collapsed[id]);
+      toggleAllBtn.textContent = anyOpen ? "Tout replier (vus)" : "Tout déplier (vus)";
+
+      renderEraStats();
+    }
+
+    function renderSteps() {
+      const container = document.getElementById("steps-container");
+      const emptyState = document.getElementById("empty-state");
+      const filtered = getFilteredSteps();
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      container.innerHTML = filtered.map((step) => {
+        const isChecked = !!state.checked[step.id];
+        const isOpen = isChecked && !state.collapsed[step.id];
+        const eraCls = ERA_BADGE[step.era] || "bg-slate-800 text-slate-300 border-slate-700";
+        const typeCls = TYPE_BADGE[step.type] || "bg-slate-800 text-slate-300 border-slate-700";
+
+        const detailsHtml = step.details.map((d) => `
+          <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+            <span class="mt-2 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+            <span>${escapeHtml(d)}</span>
+          </li>
+        `).join("");
+
+        return `
+          <article id="step-card-${step.id}" class="rounded-2xl border transition-all duration-200 ${
+            isChecked
+              ? "bg-[#0e1523]/95 border-amber-400/35 shadow-md shadow-amber-950/15"
+              : "bg-[#0e1523] border-slate-800/90 hover:border-slate-700"
+          }">
+            <div class="p-4 flex items-start gap-3.5">
+              <div class="pt-0.5 flex flex-col items-center gap-1">
+                <input
+                  type="checkbox"
+                  id="chk-${step.id}"
+                  data-id="${step.id}"
+                  class="custom-check step-checkbox"
+                  aria-label="Marquer l'étape ${step.id} comme vue"
+                  ${isChecked ? "checked" : ""}
+                >
+                <span class="text-[10px] font-bold text-slate-500">#${step.id}</span>
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${eraCls}">
+                    ${escapeHtml(step.era)}
+                  </span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border ${typeCls}">
+                    ${escapeHtml(step.type)}
+                  </span>
+                  ${step.alreadySeen ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Déjà vu</span>` : ""}
+                </div>
+
+                <label for="chk-${step.id}" class="block text-sm sm:text-base font-bold cursor-pointer transition ${
+                  isChecked ? "text-amber-200" : "text-slate-100 hover:text-white"
+                }">
+                  ${escapeHtml(step.label)}
+                </label>
+
+                ${!isChecked ? `
+                  <p class="mt-2 text-xs text-slate-400/90 flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span>Marquer comme vu pour débloquer l'explication détaillée</span>
+                  </p>
+                ` : `
+                  <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300/90">
+                      <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                      Récit détaillé débloqué
+                    </span>
+                    <button
+                      type="button"
+                      data-toggle-id="${step.id}"
+                      class="btn-toggle-recap text-[11px] font-medium text-slate-300 hover:text-amber-200 px-2.5 py-0.5 rounded-md bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 transition cursor-pointer"
+                    >
+                      ${isOpen ? "Replier ▲" : "Déplier ▼"}
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+
+            ${isChecked ? `
+              <div class="recap-wrapper ${isOpen ? "open" : ""}">
+                <div class="recap-inner">
+                  <div class="px-4 pb-5 pt-4 border-t border-slate-800/85 bg-[#0a101b]/90 rounded-b-2xl space-y-4">
+                    <div>
+                      <h4 class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">
+                        Récit détaillé de l'épisode / du bloc
+                      </h4>
+                      <p class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                        ${escapeHtml(step.pitch)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-2">
+                        Détails &amp; nuances à retenir
+                      </h4>
+                      <ul class="space-y-1.5">
+                        ${detailsHtml}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateFilterUI() {
+      document.querySelectorAll(".status-btn").forEach((btn) => {
+        const active = btn.dataset.status === state.statusFilter;
+        btn.className = `status-btn px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition cursor-pointer ${
+          active
+            ? "bg-amber-400 text-slate-950 font-semibold"
+            : "bg-slate-800/80 text-slate-300 hover:bg-slate-700 font-medium"
+        }`;
+      });
+
+      document.querySelectorAll(".era-btn").forEach((btn) => {
+        const active = btn.dataset.era === state.eraFilter;
+        btn.className = `era-btn px-2.5 py-1 rounded-full text-[11px] whitespace-nowrap transition cursor-pointer border ${
+          active
+            ? "border-amber-400/70 bg-amber-400/15 text-amber-200 font-semibold"
+            : "border-slate-700/70 bg-slate-800/60 text-slate-300 hover:border-slate-500 font-medium"
+        }`;
+      });
+    }
+
+    // =========================================================================
+    // ÉCOUTEURS D'ÉVÉNEMENTS
+    // =========================================================================
+    document.getElementById("steps-container").addEventListener("change", (e) => {
+      if (!e.target.classList.contains("step-checkbox")) return;
+      const id = Number(e.target.dataset.id);
+      if (e.target.checked) {
+        state.checked[id] = true;
+        delete state.collapsed[id];
+        showToast(`Étape #${id} validée — récit débloqué`);
+      } else {
+        delete state.checked[id];
+        delete state.collapsed[id];
+      }
+      saveState();
+      updateProgress();
+      renderSteps();
+    });
+
+    document.getElementById("steps-container").addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn-toggle-recap");
+      if (!btn) return;
+      const id = Number(btn.dataset.toggleId);
+      if (state.collapsed[id]) {
+        delete state.collapsed[id];
+      } else {
+        state.collapsed[id] = true;
+      }
+      updateProgress();
+      renderSteps();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderSteps();
+    });
+
+    document.querySelectorAll(".status-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.statusFilter = btn.dataset.status;
+        updateFilterUI();
+        renderSteps();
+      });
+    });
+
+    document.querySelectorAll(".era-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.eraFilter = btn.dataset.era;
+        updateFilterUI();
+        renderSteps();
+      });
+    });
+
+    document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      state.statusFilter = "all";
+      state.eraFilter = "Toutes";
+      state.search = "";
+      document.getElementById("search-input").value = "";
+      updateFilterUI();
+      renderSteps();
+    });
+
+    document.getElementById("btn-toggle-all-checked").addEventListener("click", () => {
+      const checkedIds = STEPS.filter((s) => state.checked[s.id]).map((s) => s.id);
+      if (checkedIds.length === 0) return;
+      const anyOpen = checkedIds.some((id) => !state.collapsed[id]);
+      if (anyOpen) {
+        checkedIds.forEach((id) => { state.collapsed[id] = true; });
+      } else {
+        state.collapsed = {};
+      }
+      updateProgress();
+      renderSteps();
+    });
+
+    document.getElementById("btn-next-step").addEventListener("click", () => {
+      const nextStep = STEPS.find((s) => !state.checked[s.id]);
+      if (!nextStep) return;
+
+      let card = document.getElementById(`step-card-${nextStep.id}`);
+      if (!card) {
+        state.statusFilter = "all";
+        state.eraFilter = "Toutes";
+        state.search = "";
+        document.getElementById("search-input").value = "";
+        updateFilterUI();
+        renderSteps();
+        card = document.getElementById(`step-card-${nextStep.id}`);
+      }
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.remove("highlight-next");
+        void card.offsetWidth;
+        card.classList.add("highlight-next");
+      }
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const payload = {
+        app: "Star Wars — Tracker Marathon Chronologique",
+        exportedAt: new Date().toISOString(),
+        checked: state.checked
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "star-wars-marathon-sauvegarde.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Progression exportée en JSON");
+    });
+
+    document.getElementById("btn-import").addEventListener("click", () => {
+      document.getElementById("file-import").click();
+    });
+
+    document.getElementById("file-import").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          const imported = parsed && typeof parsed.checked === "object" ? parsed.checked : parsed;
+          if (!imported || typeof imported !== "object") throw new Error("Format invalide");
+          state.checked = imported;
+          state.collapsed = {};
+          saveState();
+          updateProgress();
+          renderSteps();
+          showToast("Progression importée avec succès");
+        } catch (err) {
+          showToast("Erreur : fichier JSON invalide");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", async () => {
+      const ok = await openConfirmModal(
+        "Réinitialiser le marathon ?",
+        "Toutes les étapes cochées seront effacées et tous les récits seront de nouveau masqués. Pense à exporter ta progression en JSON si nécessaire.",
+        "Oui, réinitialiser"
+      );
+      if (!ok) return;
+      state.checked = {};
+      state.collapsed = {};
+      saveState();
+      updateProgress();
+      renderSteps();
+      showToast("Tracker réinitialisé");
+    });
+
+    document.getElementById("modal-cancel").addEventListener("click", () => closeConfirmModal(false));
+    document.getElementById("modal-confirm").addEventListener("click", () => closeConfirmModal(true));
+    document.getElementById("modal-overlay").addEventListener("click", (e) => {
+      if (e.target.id === "modal-overlay") closeConfirmModal(false);
+    });
+
+    // Initialisation
+    loadState();
+    updateProgress();
+    updateFilterUI();
+    renderSteps();
+  </script>
+</body>
+</html>
